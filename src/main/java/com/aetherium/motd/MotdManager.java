@@ -81,7 +81,7 @@ public final class MotdManager {
         if (section == null) return result;
         for (String key : section.getKeys(false)) {
             String value = section.getString(key);
-            if (key.matches("[a-zA-Z0-9_-]+") && value != null) {
+            if (key.matches("[a-zA-Z0-9_-]{1,32}") && value != null) {
                 result.put(key, value);
             } else {
                 plugin.getLogger().warning("Plantilla MOTD ignorada por nombre o valor inválido: " + key);
@@ -91,7 +91,7 @@ public final class MotdManager {
     }
 
     public boolean selectProfile(String profileName) {
-        if (profileName == null || !profileName.matches("[a-zA-Z0-9_-]+")) return false;
+        if (profileName == null || !profileName.matches("[a-zA-Z0-9_-]{1,32}")) return false;
         String normalizedName = profileName.toLowerCase(Locale.ROOT);
         if (plugin.getConfig().getConfigurationSection("profiles." + normalizedName) == null) return false;
 
