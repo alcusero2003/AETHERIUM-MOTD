@@ -38,8 +38,17 @@ public final class MotdManager {
             profile = plugin.getConfig().getConfigurationSection("profiles.celestial");
         }
 
+        Map<String, String> templates = loadTemplates(plugin.getConfig().getConfigurationSection("templates"));
+        if (profile != null) {
+            templates.putAll(loadTemplates(profile.getConfigurationSection("templates")));
+        }
+
         List<String> configuredLines = profile == null ? List.of() : profile.getStringList("lines");
-        lines = Collections.unmodifiableList(new ArrayList<>(configuredLines));
+        List<String> expandedLines = new ArrayList<>(configuredLines.size());
+        for (String line : configuredLines) {
+            expandedLines.add(MotdTemplateEngine.expand(line, templates));
+        }
+        lines = Collections.unmodifiableList(expandedLines);
 
         emojisEnabled = plugin.getConfig().getBoolean("emojis.enabled", true);
         ConfigurationSection aliases = plugin.getConfig().getConfigurationSection("emojis.aliases");
@@ -65,6 +74,20 @@ public final class MotdManager {
             }
         }
         components = List.copyOf(parsed);
+    }
+
+    private Map<String, String> loadTemplates(ConfigurationSection section) {
+        Map<String, String> result = new HashMap<>();
+        if (section == null) return result;
+        for (String key : section.getKeys(false)) {
+            String value = section.getString(key);
+            if (key.matches("[a-zA-Z0-9_-]+") && value != null) {
+                result.put(key, value);
+            } else {
+                plugin.getLogger().warning("Plantilla MOTD ignorada por nombre o valor inválido: " + key);
+            }
+        }
+        return result;
     }
 
     public boolean selectProfile(String profileName) {
