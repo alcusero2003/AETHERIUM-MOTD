@@ -2,12 +2,12 @@ name: AETHERIUM-MOTD
 version: ${version}
 main: com.aetherium.motd.AetheriumMotdPlugin
 api-version: '1.21'
-description: MOTD avanzado con MiniMessage, gradientes HEX, plantillas y perfiles.
+description: MOTD avanzado con editor de líneas, plantillas, gradientes HEX y perfiles.
 author: AETHERIUM
 commands:
   aetheriummotd:
     description: Administra el MOTD de AETHERIUM.
-    usage: /aetheriummotd <help|profiles|profile|reload|preview|info>
+    usage: /aetheriummotd <help|profiles|profile|line|template|reload|preview|info>
     aliases: [amotd]
 permissions:
   aetherium.motd.admin:
