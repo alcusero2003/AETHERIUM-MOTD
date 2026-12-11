@@ -26,11 +26,22 @@ public final class MotdCommand implements CommandExecutor {
         }
 
         if (args.length == 0) {
-            sender.sendMessage(Component.text("Uso: /aetheriummotd <reload|preview|info>", NamedTextColor.YELLOW));
+            sender.sendMessage(Component.text("Uso: /aetheriummotd <profile|reload|preview|info>", NamedTextColor.YELLOW));
             return true;
         }
 
         switch (args[0].toLowerCase()) {
+            case "profile" -> {
+                if (args.length < 2) {
+                    sender.sendMessage(Component.text("Uso: /aetheriummotd profile <celestial|abismal|divino|imperial>", NamedTextColor.YELLOW));
+                    return true;
+                }
+                if (!manager.selectProfile(args[1].toLowerCase())) {
+                    sender.sendMessage(Component.text("Ese perfil no existe en config.yml.", NamedTextColor.RED));
+                    return true;
+                }
+                sender.sendMessage(Component.text("Perfil MOTD cambiado a: " + manager.getActiveProfile(), NamedTextColor.GREEN));
+            }
             case "reload" -> {
                 if (!sender.hasPermission("aetherium.motd.reload")) {
                     sender.sendMessage(Component.text("No tienes permiso para recargar el MOTD.", NamedTextColor.RED));
@@ -55,7 +66,7 @@ public final class MotdCommand implements CommandExecutor {
                 sender.sendMessage(Component.text("Estado: " + (manager.isEnabled() ? "activado" : "desactivado"), manager.isEnabled() ? NamedTextColor.GREEN : NamedTextColor.RED));
                 sender.sendMessage(Component.text("Líneas configuradas: " + manager.getLines().size(), NamedTextColor.GRAY));
             }
-            default -> sender.sendMessage(Component.text("Uso: /aetheriummotd <reload|preview|info>", NamedTextColor.YELLOW));
+            default -> sender.sendMessage(Component.text("Uso: /aetheriummotd <profile|reload|preview|info>", NamedTextColor.YELLOW));
         }
         return true;
     }
