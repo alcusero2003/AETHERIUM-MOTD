@@ -22,6 +22,6 @@ public final class AetheriumMotdPlugin extends JavaPlugin {
         MotdCommand executor = new MotdCommand(this, motdManager);
         command.setExecutor(executor);
         command.setTabCompleter(executor);
-        getLogger().info("AETHERIUM-MOTD 0.2.0 habilitado. Perfil: " + motdManager.getActiveProfile());
+        getLogger().info("AETHERIUM-MOTD 0.3.0 habilitado. Perfil: " + motdManager.getActiveProfile());
     }
 }
