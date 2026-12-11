@@ -1,0 +1,21 @@
+name: AETHERIUM-MOTD
+version: ${version}
+main: com.aetherium.motd.AetheriumMotdPlugin
+api-version: '1.21'
+description: MOTD avanzado con MiniMessage, gradientes HEX y perfiles.
+author: AETHERIUM
+commands:
+  aetheriummotd:
+    description: Administra el MOTD de AETHERIUM.
+    usage: /aetheriummotd <reload|preview|info>
+    aliases: [amotd]
+permissions:
+  aetherium.motd.admin:
+    description: Acceso completo a la administración del MOTD.
+    default: op
+  aetherium.motd.reload:
+    description: Recargar la configuración del MOTD.
+    default: op
+  aetherium.motd.preview:
+    description: Previsualizar el MOTD en el chat.
+    default: op
