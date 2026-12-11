@@ -10,12 +10,15 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
 
 public final class MotdManager {
     private final JavaPlugin plugin;
     private String activeProfile;
-    private List<String> lines;
-    private Map<String, String> emojiAliases;
+    private List<String> lines = List.of();
+    private List<Component> components = List.of();
+    private Map<String, String> emojiAliases = Map.of();
     private boolean enabled;
     private boolean emojisEnabled;
 
@@ -48,17 +51,26 @@ public final class MotdManager {
             values.forEach((key, value) -> mapped.put(key, String.valueOf(value)));
             emojiAliases = Map.copyOf(mapped);
         }
+
+        List<Component> parsed = new ArrayList<>();
+        for (int i = 0; i < lines.size(); i++) {
+            String original = lines.get(i);
+            String prepared = emojisEnabled ? EmojiRegistry.replaceAliases(original, emojiAliases) : original;
+            try {
+                parsed.add(MotdFormatter.parse(prepared));
+            } catch (RuntimeException exception) {
+                plugin.getLogger().warning("Formato MiniMessage inválido en el perfil '" + activeProfile
+                        + "', línea " + (i + 1) + ". Se mostrará como texto plano.");
+                parsed.add(Component.text(prepared));
+            }
+        }
+        components = List.copyOf(parsed);
     }
 
     public boolean selectProfile(String profileName) {
-        if (profileName == null || !profileName.matches("[a-zA-Z0-9_-]+")) {
-            return false;
-        }
-
+        if (profileName == null || !profileName.matches("[a-zA-Z0-9_-]+")) return false;
         String normalizedName = profileName.toLowerCase(Locale.ROOT);
-        if (plugin.getConfig().getConfigurationSection("profiles." + normalizedName) == null) {
-            return false;
-        }
+        if (plugin.getConfig().getConfigurationSection("profiles." + normalizedName) == null) return false;
 
         plugin.getConfig().set("settings.active-profile", normalizedName);
         plugin.saveConfig();
@@ -66,31 +78,19 @@ public final class MotdManager {
         return true;
     }
 
-    public boolean isEnabled() {
-        return enabled;
+    public Set<String> getAvailableProfiles() {
+        ConfigurationSection profiles = plugin.getConfig().getConfigurationSection("profiles");
+        if (profiles == null) return Set.of();
+        return Collections.unmodifiableSet(new TreeSet<>(profiles.getKeys(false)));
     }
 
-    public String getActiveProfile() {
-        return activeProfile;
-    }
-
-    public List<String> getLines() {
-        return lines;
-    }
-
-    public List<Component> getComponents() {
-        List<Component> result = new ArrayList<>();
-        for (String line : lines) {
-            String prepared = emojisEnabled ? EmojiRegistry.replaceAliases(line, emojiAliases) : line;
-            result.add(MotdFormatter.parse(prepared));
-        }
-        return result;
-    }
+    public boolean isEnabled() { return enabled; }
+    public String getActiveProfile() { return activeProfile; }
+    public List<String> getLines() { return lines; }
+    public List<Component> getComponents() { return components; }
 
     public Component getMotdComponent() {
-        List<Component> components = getComponents();
         if (components.isEmpty()) return Component.empty();
-
         Component combined = components.get(0);
         for (int i = 1; i < components.size(); i++) {
             combined = combined.append(Component.newline()).append(components.get(i));
