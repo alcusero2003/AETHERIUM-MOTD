@@ -48,6 +48,16 @@ public final class MotdManager {
         }
     }
 
+    public boolean selectProfile(String profileName) {
+        if (plugin.getConfig().getConfigurationSection("profiles." + profileName) == null) {
+            return false;
+        }
+        plugin.getConfig().set("settings.active-profile", profileName);
+        plugin.saveConfig();
+        reload();
+        return true;
+    }
+
     public boolean isEnabled() {
         return enabled;
     }
