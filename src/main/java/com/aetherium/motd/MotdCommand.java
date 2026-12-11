@@ -24,8 +24,13 @@ public final class MotdCommand implements CommandExecutor, TabCompleter {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-        if (!sender.hasPermission("aetherium.motd.admin")) {
-            sender.sendMessage(Component.text("No tienes permiso para administrar AETHERIUM-MOTD.", NamedTextColor.RED));
+        String requiredPermission = args.length > 0 && args[0].equalsIgnoreCase("reload")
+                ? "aetherium.motd.reload"
+                : args.length > 0 && args[0].equalsIgnoreCase("preview")
+                ? "aetherium.motd.preview"
+                : "aetherium.motd.admin";
+        if (!sender.hasPermission(requiredPermission)) {
+            sender.sendMessage(Component.text("No tienes permiso para ejecutar este comando.", NamedTextColor.RED));
             return true;
         }
         if (args.length == 0 || args[0].equalsIgnoreCase("help")) {
@@ -158,7 +163,15 @@ public final class MotdCommand implements CommandExecutor, TabCompleter {
             }
             return;
         }
-        sender.sendMessage(Component.text("Uso: /amotd template <set|set-profile> <nombre> <MiniMessage...> | delete <nombre>", NamedTextColor.YELLOW));
+        if (args.length == 3 && args[1].equalsIgnoreCase("delete-profile")) {
+            if (manager.deleteTemplate(args[2], true)) {
+                sender.sendMessage(Component.text("Plantilla local '" + args[2] + "' eliminada del perfil activo.", NamedTextColor.GREEN));
+            } else {
+                sender.sendMessage(Component.text("No se encontró esa plantilla local.", NamedTextColor.RED));
+            }
+            return;
+        }
+        sender.sendMessage(Component.text("Uso: /amotd template <set|set-profile|delete|delete-profile> <nombre> <MiniMessage...>", NamedTextColor.YELLOW));
     }
 
     private String joinFrom(String[] args, int start) {
@@ -177,16 +190,23 @@ public final class MotdCommand implements CommandExecutor, TabCompleter {
         sender.sendMessage(Component.text("/amotd template set <nombre> <MiniMessage...> — plantilla global", NamedTextColor.YELLOW));
         sender.sendMessage(Component.text("/amotd template set-profile <nombre> <MiniMessage...> — plantilla del perfil", NamedTextColor.YELLOW));
         sender.sendMessage(Component.text("/amotd template delete <nombre> — eliminar plantilla global", NamedTextColor.YELLOW));
+        sender.sendMessage(Component.text("/amotd template delete-profile <nombre> — eliminar plantilla del perfil", NamedTextColor.YELLOW));
         sender.sendMessage(Component.text("/amotd preview — previsualizar", NamedTextColor.YELLOW));
         sender.sendMessage(Component.text("/amotd reload — recargar config.yml", NamedTextColor.YELLOW));
     }
 
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
-        if (!sender.hasPermission("aetherium.motd.admin")) return List.of();
         if (args.length == 1) {
-            return filter(List.of("help", "profiles", "profile", "line", "template", "preview", "reload", "info"), args[0]);
+            List<String> commands = new ArrayList<>();
+            if (sender.hasPermission("aetherium.motd.admin")) {
+                commands.addAll(List.of("help", "profiles", "profile", "line", "template", "info"));
+            }
+            if (sender.hasPermission("aetherium.motd.preview")) commands.add("preview");
+            if (sender.hasPermission("aetherium.motd.reload")) commands.add("reload");
+            return filter(commands, args[0]);
         }
+        if (!sender.hasPermission("aetherium.motd.admin")) return List.of();
         if (args.length == 2 && args[0].equalsIgnoreCase("profile")) {
             List<String> choices = new ArrayList<>(manager.getAvailableProfiles());
             choices.add("create");
@@ -200,7 +220,7 @@ public final class MotdCommand implements CommandExecutor, TabCompleter {
             return filter(List.of("set", "add", "remove"), args[1]);
         }
         if (args.length == 2 && args[0].equalsIgnoreCase("template")) {
-            return filter(List.of("set", "set-profile", "delete"), args[1]);
+            return filter(List.of("set", "set-profile", "delete", "delete-profile"), args[1]);
         }
         return List.of();
     }
