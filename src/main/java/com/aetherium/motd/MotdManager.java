@@ -101,6 +101,46 @@ public final class MotdManager {
         return true;
     }
 
+
+    public boolean createProfile(String profileName) {
+        if (!isValidProfileName(profileName)) return false;
+        String normalizedName = profileName.toLowerCase(Locale.ROOT);
+        if (plugin.getConfig().getConfigurationSection("profiles." + normalizedName) != null) return false;
+
+        ConfigurationSection source = plugin.getConfig().getConfigurationSection("profiles." + activeProfile);
+        if (source == null) return false;
+        ConfigurationSection target = plugin.getConfig().createSection("profiles." + normalizedName);
+        copySection(source, target);
+        plugin.saveConfig();
+        return true;
+    }
+
+    public boolean deleteProfile(String profileName) {
+        if (!isValidProfileName(profileName)) return false;
+        String normalizedName = profileName.toLowerCase(Locale.ROOT);
+        if (normalizedName.equals("celestial") || normalizedName.equalsIgnoreCase(activeProfile)) return false;
+        if (plugin.getConfig().getConfigurationSection("profiles." + normalizedName) == null) return false;
+
+        plugin.getConfig().set("profiles." + normalizedName, null);
+        plugin.saveConfig();
+        return true;
+    }
+
+    private boolean isValidProfileName(String profileName) {
+        return profileName != null && profileName.matches("[a-zA-Z0-9_-]+");
+    }
+
+    private void copySection(ConfigurationSection source, ConfigurationSection target) {
+        for (String key : source.getKeys(false)) {
+            ConfigurationSection child = source.getConfigurationSection(key);
+            if (child != null) {
+                copySection(child, target.createSection(key));
+            } else {
+                target.set(key, source.get(key));
+            }
+        }
+    }
+
     public Set<String> getAvailableProfiles() {
         ConfigurationSection profiles = plugin.getConfig().getConfigurationSection("profiles");
         if (profiles == null) return Set.of();
