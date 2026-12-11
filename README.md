@@ -25,6 +25,7 @@ Los comandos guardan los cambios directamente en la configuración y actualizan 
 /amotd template set title <MiniMessage...>
 /amotd template set-profile title <MiniMessage...>
 /amotd template delete title
+/amotd template delete-profile title
 
 /amotd preview
 ```
@@ -51,10 +52,10 @@ Los números de línea comienzan en 1. Las plantillas globales se comparten entr
 - `/amotd reload`: recarga `config.yml`.
 - `/amotd info`: información del plugin.
 
-Permiso general: `aetherium.motd.admin`. Permisos adicionales: `aetherium.motd.reload` y `aetherium.motd.preview`.
+Permiso de administración: `aetherium.motd.admin`. Los permisos `aetherium.motd.reload` y `aetherium.motd.preview` funcionan de forma independiente.
 
 ## Compilar
-Requiere JDK 21 y Gradle:
+Requiere JDK 21 y Gradle. Las pruebas unitarias se ejecutan con `gradle test`; la compilación completa usa:
 ```bash
 gradle clean build
 ```
