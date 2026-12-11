@@ -7,11 +7,11 @@ author: AETHERIUM
 commands:
   aetheriummotd:
     description: Administra el MOTD de AETHERIUM.
-    usage: /aetheriummotd <profile|reload|preview|info>
+    usage: /aetheriummotd <help|profiles|profile|reload|preview|info>
     aliases: [amotd]
 permissions:
   aetherium.motd.admin:
-    description: Acceso completo a la administración del MOTD.
+    description: Acceso a los comandos de administración del MOTD.
     default: op
   aetherium.motd.reload:
     description: Recargar la configuración del MOTD.
