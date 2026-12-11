@@ -6,7 +6,9 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 public final class MotdManager {
@@ -42,17 +44,23 @@ public final class MotdManager {
             emojiAliases = Map.of();
         } else {
             Map<String, Object> values = aliases.getValues(false);
-            java.util.HashMap<String, String> mapped = new java.util.HashMap<>();
+            Map<String, String> mapped = new HashMap<>();
             values.forEach((key, value) -> mapped.put(key, String.valueOf(value)));
             emojiAliases = Map.copyOf(mapped);
         }
     }
 
     public boolean selectProfile(String profileName) {
-        if (plugin.getConfig().getConfigurationSection("profiles." + profileName) == null) {
+        if (profileName == null || !profileName.matches("[a-zA-Z0-9_-]+")) {
             return false;
         }
-        plugin.getConfig().set("settings.active-profile", profileName);
+
+        String normalizedName = profileName.toLowerCase(Locale.ROOT);
+        if (plugin.getConfig().getConfigurationSection("profiles." + normalizedName) == null) {
+            return false;
+        }
+
+        plugin.getConfig().set("settings.active-profile", normalizedName);
         plugin.saveConfig();
         reload();
         return true;
@@ -82,7 +90,8 @@ public final class MotdManager {
     public Component getMotdComponent() {
         List<Component> components = getComponents();
         if (components.isEmpty()) return Component.empty();
-        Component combined = components.getFirst();
+
+        Component combined = components.get(0);
         for (int i = 1; i < components.size(); i++) {
             combined = combined.append(Component.newline()).append(components.get(i));
         }
