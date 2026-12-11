@@ -2,7 +2,7 @@ name: AETHERIUM-MOTD
 version: ${version}
 main: com.aetherium.motd.AetheriumMotdPlugin
 api-version: '1.21'
-description: MOTD avanzado con MiniMessage, gradientes HEX y perfiles.
+description: MOTD avanzado con MiniMessage, gradientes HEX, plantillas y perfiles.
 author: AETHERIUM
 commands:
   aetheriummotd:
