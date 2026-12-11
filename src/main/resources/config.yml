@@ -1,4 +1,4 @@
-# AETHERIUM-MOTD 0.2.0
+# AETHERIUM-MOTD 0.3.0
 # MiniMessage: https://docs.advntr.dev/minimessage/format.html
 # No se aplica un límite artificial de caracteres desde el plugin.
 # El protocolo y la interfaz del cliente Minecraft conservan sus propios límites.
@@ -7,11 +7,22 @@ settings:
   enabled: true
   active-profile: celestial
 
+# Plantillas reutilizables. Se insertan en las líneas con {{nombre}}.
+# Puedes crear todas las que quieras. Admiten MiniMessage y alias de emojis.
+templates:
+  title: "<gradient:#7542A8:#B987D0>༺ AETHERIUM ༻</gradient>"
+  ornament: "<gradient:#7542A8:#E8C76F>✧━━━━✦━━━━✧</gradient>"
+  motto: "<gradient:#B987D0:#F3D45F>Los dioses también pueden caer</gradient>"
+  celestial: "<gradient:#7542A8:#B987D0>✦</gradient>"
+  gold: "<gradient:#E8C76F:#FFF1B5>✦</gradient>"
+
 profiles:
   celestial:
     lines:
-      - "<#7542A8>✧</#7542A8> <#9660C2>━</#9660C2> <#B987D0>◈</#B987D0> <gradient:#7542A8:#B987D0>༺ AETHERIUM ༻</gradient> <#E8C76F>◈</#E8C76F> <#DDA83E>━</#DDA83E> <#B98432>✧</#B98432>"
-      - "<#B987D0>✦</#B987D0> <gradient:#B987D0:#F3D45F>Los dioses también pueden caer</gradient> <#E8C76F>✦</#E8C76F>"
+      - "{{ornament}} {{title}} {{ornament}}"
+      - "{{celestial}} {{motto}} {{gold}}"
+    # Las plantillas aquí reemplazan a las globales solo para este perfil.
+    templates: {}
   abismal:
     lines:
       - "<#4A090D>✧ ━</#4A090D> <gradient:#8E101B:#D7A13B>༺ AETHERIUM ༻</gradient> <#D7A13B>━ ✧</#D7A13B>"
