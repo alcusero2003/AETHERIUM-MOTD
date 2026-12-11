@@ -8,6 +8,7 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.List;
+import java.util.Locale;
 
 public final class MotdCommand implements CommandExecutor {
     private final JavaPlugin plugin;
@@ -30,13 +31,13 @@ public final class MotdCommand implements CommandExecutor {
             return true;
         }
 
-        switch (args[0].toLowerCase()) {
+        switch (args[0].toLowerCase(Locale.ROOT)) {
             case "profile" -> {
                 if (args.length < 2) {
                     sender.sendMessage(Component.text("Uso: /aetheriummotd profile <celestial|abismal|divino|imperial>", NamedTextColor.YELLOW));
                     return true;
                 }
-                if (!manager.selectProfile(args[1].toLowerCase())) {
+                if (!manager.selectProfile(args[1].toLowerCase(Locale.ROOT))) {
                     sender.sendMessage(Component.text("Ese perfil no existe en config.yml.", NamedTextColor.RED));
                     return true;
                 }
