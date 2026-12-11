@@ -28,5 +28,5 @@ jobs:
       - name: Upload plugin JAR
         uses: actions/upload-artifact@v4
         with:
-          name: AETHERIUM-MOTD-0.2.0
+          name: AETHERIUM-MOTD-0.4.0
           path: build/libs/*.jar
