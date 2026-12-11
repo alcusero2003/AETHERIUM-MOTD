@@ -127,7 +127,7 @@ public final class MotdManager {
     }
 
     private boolean isValidProfileName(String profileName) {
-        return profileName != null && profileName.matches("[a-zA-Z0-9_-]+");
+        return profileName != null && profileName.matches("[a-zA-Z0-9_-]{1,32}");
     }
 
     private void copySection(ConfigurationSection source, ConfigurationSection target) {
