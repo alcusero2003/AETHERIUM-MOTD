@@ -141,6 +141,60 @@ public final class MotdManager {
         }
     }
 
+
+    public boolean setLine(int lineNumber, String value) {
+        List<String> configured = getConfiguredActiveLines();
+        if (lineNumber < 1 || lineNumber > configured.size() || value == null || value.isBlank()) return false;
+        configured.set(lineNumber - 1, value);
+        plugin.getConfig().set("profiles." + activeProfile + ".lines", configured);
+        saveAndReload();
+        return true;
+    }
+
+    public boolean addLine(String value) {
+        if (value == null || value.isBlank()) return false;
+        List<String> configured = getConfiguredActiveLines();
+        configured.add(value);
+        plugin.getConfig().set("profiles." + activeProfile + ".lines", configured);
+        saveAndReload();
+        return true;
+    }
+
+    public boolean removeLine(int lineNumber) {
+        List<String> configured = getConfiguredActiveLines();
+        if (lineNumber < 1 || lineNumber > configured.size()) return false;
+        configured.remove(lineNumber - 1);
+        plugin.getConfig().set("profiles." + activeProfile + ".lines", configured);
+        saveAndReload();
+        return true;
+    }
+
+    public boolean setTemplate(String name, String value, boolean profileOnly) {
+        if (!isValidProfileName(name) || value == null || value.isBlank()) return false;
+        String path = profileOnly ? "profiles." + activeProfile + ".templates." + name : "templates." + name;
+        plugin.getConfig().set(path, value);
+        saveAndReload();
+        return true;
+    }
+
+    public boolean deleteTemplate(String name, boolean profileOnly) {
+        if (!isValidProfileName(name)) return false;
+        String path = profileOnly ? "profiles." + activeProfile + ".templates." + name : "templates." + name;
+        if (!plugin.getConfig().contains(path)) return false;
+        plugin.getConfig().set(path, null);
+        saveAndReload();
+        return true;
+    }
+
+    private List<String> getConfiguredActiveLines() {
+        return new ArrayList<>(plugin.getConfig().getStringList("profiles." + activeProfile + ".lines"));
+    }
+
+    private void saveAndReload() {
+        plugin.saveConfig();
+        reload();
+    }
+
     public Set<String> getAvailableProfiles() {
         ConfigurationSection profiles = plugin.getConfig().getConfigurationSection("profiles");
         if (profiles == null) return Set.of();
