@@ -1,0 +1,39 @@
+# AETHERIUM-MOTD 0.2.0
+# MiniMessage: https://docs.advntr.dev/minimessage/format.html
+# No se aplica un límite artificial de caracteres desde el plugin.
+# El protocolo y la interfaz del cliente Minecraft conservan sus propios límites.
+
+settings:
+  enabled: true
+  active-profile: celestial
+
+profiles:
+  celestial:
+    lines:
+      - "<#7542A8>✧</#7542A8> <#9660C2>━</#9660C2> <#B987D0>◈</#B987D0> <gradient:#7542A8:#B987D0>༺ AETHERIUM ༻</gradient> <#E8C76F>◈</#E8C76F> <#DDA83E>━</#DDA83E> <#B98432>✧</#B98432>"
+      - "<#B987D0>✦</#B987D0> <gradient:#B987D0:#F3D45F>Los dioses también pueden caer</gradient> <#E8C76F>✦</#E8C76F>"
+  abismal:
+    lines:
+      - "<#4A090D>✧ ━</#4A090D> <gradient:#8E101B:#D7A13B>༺ AETHERIUM ༻</gradient> <#D7A13B>━ ✧</#D7A13B>"
+      - "<#C51F2B>☄</#C51F2B> <gradient:#7C1018:#E6B84B>Hasta la oscuridad se inclina</gradient> <#D7A13B>✦</#D7A13B>"
+  divino:
+    lines:
+      - "<#F5F0DC>✧ ━</#F5F0DC> <gradient:#FFFFFF:#E8C76F>༺ AETHERIUM ༻</gradient> <#E8C76F>━ ✧</#E8C76F>"
+      - "<#FFFFFF>✦</#FFFFFF> <gradient:#F5F0DC:#D6B65D>Más allá del cielo, incluso los dioses caen</gradient> <#E8C76F>✦</#E8C76F>"
+  imperial:
+    lines:
+      - "<#7542A8>❖ ━</#7542A8> <gradient:#8C5DB5:#F1D27A>༺ AETHERIUM ༻</gradient> <#E8C76F>━ ❖</#E8C76F>"
+      - "<#B987D0>♛</#B987D0> <gradient:#B987D0:#E8C76F>Tu destino aún no está escrito</gradient> <#E8C76F>♛</#E8C76F>"
+
+# Alias sencillos opcionales. También puedes escribir Unicode directamente.
+emojis:
+  enabled: true
+  aliases:
+    ":star:": "✦"
+    ":sparkles:": "✨"
+    ":crown:": "♛"
+    ":sword:": "⚔"
+    ":diamond:": "◆"
+    ":fire:": "🔥"
+    ":moon:": "☾"
+    ":sun:": "☀"
