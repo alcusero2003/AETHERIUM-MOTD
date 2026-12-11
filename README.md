@@ -5,7 +5,7 @@ Plugin independiente para Paper 1.21.4 y Java 21.
 ## Funciones
 - MiniMessage: colores HEX, gradientes, negrita, cursiva, subrayado, tachado y decoraciones.
 - Emojis Unicode y alias configurables como `:star:`, `:crown:` y `:sword:`.
-- Perfiles visuales intercambiables desde `config.yml`.
+- Cuatro perfiles visuales y cambio en caliente con `/aetheriummotd profile <nombre>`.
 - Recarga sin reiniciar: `/aetheriummotd reload`.
 - Vista previa: `/aetheriummotd preview`.
 - Información: `/aetheriummotd info`.
