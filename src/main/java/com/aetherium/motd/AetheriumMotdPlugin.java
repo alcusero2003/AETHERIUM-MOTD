@@ -9,8 +9,7 @@ public final class AetheriumMotdPlugin extends JavaPlugin {
     @Override
     public void onEnable() {
         saveDefaultConfig();
-        this.motdManager = new MotdManager(this);
-
+        motdManager = new MotdManager(this);
         getServer().getPluginManager().registerEvents(new MotdListener(motdManager), this);
 
         PluginCommand command = getCommand("aetheriummotd");
@@ -19,13 +18,10 @@ public final class AetheriumMotdPlugin extends JavaPlugin {
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
-        command.setExecutor(new MotdCommand(this, motdManager));
 
+        MotdCommand executor = new MotdCommand(this, motdManager);
+        command.setExecutor(executor);
+        command.setTabCompleter(executor);
         getLogger().info("AETHERIUM-MOTD 0.2.0 habilitado. Perfil: " + motdManager.getActiveProfile());
-    }
-
-    public void reloadMotd() {
-        reloadConfig();
-        motdManager.reload();
     }
 }
