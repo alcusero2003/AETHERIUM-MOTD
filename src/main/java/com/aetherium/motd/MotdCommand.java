@@ -33,17 +33,7 @@ public final class MotdCommand implements CommandExecutor, TabCompleter {
         }
 
         switch (args[0].toLowerCase(Locale.ROOT)) {
-            case "profile" -> {
-                if (args.length != 2) {
-                    sender.sendMessage(Component.text("Uso: /aetheriummotd profile <nombre>", NamedTextColor.YELLOW));
-                    return true;
-                }
-                if (!manager.selectProfile(args[1])) {
-                    sender.sendMessage(Component.text("Perfil inexistente. Usa /aetheriummotd profiles para ver los disponibles.", NamedTextColor.RED));
-                    return true;
-                }
-                sender.sendMessage(Component.text("Perfil MOTD cambiado a: " + manager.getActiveProfile(), NamedTextColor.GREEN));
-            }
+            case "profile" -> handleProfile(sender, args);
             case "profiles" -> {
                 sender.sendMessage(Component.text("Perfiles disponibles: " + String.join(", ", manager.getAvailableProfiles()), NamedTextColor.GOLD));
                 sender.sendMessage(Component.text("Perfil activo: " + manager.getActiveProfile(), NamedTextColor.GRAY));
@@ -66,7 +56,7 @@ public final class MotdCommand implements CommandExecutor, TabCompleter {
                 manager.getComponents().forEach(sender::sendMessage);
             }
             case "info" -> {
-                sender.sendMessage(Component.text("AETHERIUM-MOTD 0.2.0", NamedTextColor.GOLD));
+                sender.sendMessage(Component.text("AETHERIUM-MOTD 0.3.0", NamedTextColor.GOLD));
                 sender.sendMessage(Component.text("Perfil: " + manager.getActiveProfile(), NamedTextColor.GRAY));
                 sender.sendMessage(Component.text("Estado: " + (manager.isEnabled() ? "activado" : "desactivado"),
                         manager.isEnabled() ? NamedTextColor.GREEN : NamedTextColor.RED));
@@ -78,13 +68,39 @@ public final class MotdCommand implements CommandExecutor, TabCompleter {
         return true;
     }
 
+    private void handleProfile(CommandSender sender, String[] args) {
+        if (args.length == 2 && manager.selectProfile(args[1])) {
+            sender.sendMessage(Component.text("Perfil MOTD cambiado a: " + manager.getActiveProfile(), NamedTextColor.GREEN));
+            return;
+        }
+        if (args.length == 3 && args[1].equalsIgnoreCase("create")) {
+            if (manager.createProfile(args[2])) {
+                sender.sendMessage(Component.text("Perfil '" + args[2] + "' creado copiando el perfil activo. Edita sus líneas y plantillas en config.yml.", NamedTextColor.GREEN));
+            } else {
+                sender.sendMessage(Component.text("No se pudo crear. Usa un nombre válido y comprueba que no exista.", NamedTextColor.RED));
+            }
+            return;
+        }
+        if (args.length == 3 && args[1].equalsIgnoreCase("delete")) {
+            if (manager.deleteProfile(args[2])) {
+                sender.sendMessage(Component.text("Perfil '" + args[2] + "' eliminado.", NamedTextColor.GREEN));
+            } else {
+                sender.sendMessage(Component.text("No se pudo eliminar. No puedes borrar 'celestial' ni el perfil activo; cambia de perfil primero.", NamedTextColor.RED));
+            }
+            return;
+        }
+        sender.sendMessage(Component.text("Uso: /amotd profile <nombre|create|delete> [nombre]", NamedTextColor.YELLOW));
+    }
+
     private void sendHelp(CommandSender sender) {
         sender.sendMessage(Component.text("༺ AETHERIUM-MOTD ༻", NamedTextColor.GOLD));
-        sender.sendMessage(Component.text("/aetheriummotd profiles — listar perfiles", NamedTextColor.YELLOW));
-        sender.sendMessage(Component.text("/aetheriummotd profile <nombre> — cambiar perfil", NamedTextColor.YELLOW));
-        sender.sendMessage(Component.text("/aetheriummotd preview — previsualizar", NamedTextColor.YELLOW));
-        sender.sendMessage(Component.text("/aetheriummotd reload — recargar config.yml", NamedTextColor.YELLOW));
-        sender.sendMessage(Component.text("/aetheriummotd info — información", NamedTextColor.YELLOW));
+        sender.sendMessage(Component.text("/amotd profiles — listar perfiles", NamedTextColor.YELLOW));
+        sender.sendMessage(Component.text("/amotd profile <nombre> — cambiar perfil", NamedTextColor.YELLOW));
+        sender.sendMessage(Component.text("/amotd profile create <nombre> — crear copia del perfil activo", NamedTextColor.YELLOW));
+        sender.sendMessage(Component.text("/amotd profile delete <nombre> — eliminar perfil no activo", NamedTextColor.YELLOW));
+        sender.sendMessage(Component.text("/amotd preview — previsualizar", NamedTextColor.YELLOW));
+        sender.sendMessage(Component.text("/amotd reload — recargar config.yml", NamedTextColor.YELLOW));
+        sender.sendMessage(Component.text("/amotd info — información", NamedTextColor.YELLOW));
     }
 
     @Override
@@ -94,7 +110,13 @@ public final class MotdCommand implements CommandExecutor, TabCompleter {
             return filter(List.of("help", "profiles", "profile", "preview", "reload", "info"), args[0]);
         }
         if (args.length == 2 && args[0].equalsIgnoreCase("profile")) {
-            return filter(new ArrayList<>(manager.getAvailableProfiles()), args[1]);
+            List<String> choices = new ArrayList<>(manager.getAvailableProfiles());
+            choices.add("create");
+            choices.add("delete");
+            return filter(choices, args[1]);
+        }
+        if (args.length == 3 && args[0].equalsIgnoreCase("profile") && args[1].equalsIgnoreCase("delete")) {
+            return filter(new ArrayList<>(manager.getAvailableProfiles()), args[2]);
         }
         return List.of();
     }
