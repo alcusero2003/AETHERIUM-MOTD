@@ -59,7 +59,7 @@ Requiere JDK 21 y Gradle. Las pruebas unitarias se ejecutan con `gradle test`; l
 ```bash
 gradle clean build
 ```
-El JAR se genera en `build/libs/AETHERIUM-MOTD-0.4.0.jar`.
+El JAR se genera en `build/libs/AETHERIUM-MOTD-0.5.0.jar`.
 
 ## Instalar
 1. Copia el JAR en la carpeta `plugins` del servidor Paper 1.21.4.
