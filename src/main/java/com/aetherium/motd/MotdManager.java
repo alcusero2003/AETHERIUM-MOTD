@@ -1,6 +1,7 @@
 package com.aetherium.motd;
 
 import net.kyori.adventure.text.Component;
+import org.bukkit.Bukkit;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -206,11 +207,38 @@ public final class MotdManager {
     public List<String> getLines() { return lines; }
     public List<Component> getComponents() { return components; }
 
+    /**
+     * Resolves live values for every server-list ping. Unknown markers are kept
+     * intact so user-defined templates are not destroyed.
+     */
+    private Map<String, String> livePlaceholders() {
+        Map<String, String> values = new HashMap<>();
+        values.put("online", Integer.toString(Bukkit.getOnlinePlayers().size()));
+        values.put("max_players", Integer.toString(Bukkit.getMaxPlayers()));
+        values.put("world_count", Integer.toString(Bukkit.getWorlds().size()));
+        values.put("server_version", Bukkit.getMinecraftVersion());
+        values.put("core_status", pluginEnabled("AetheriumCore") ? "online" : "offline");
+        values.put("worlds_status", pluginEnabled("AETHERIUM-WORLDS") ? "online" : "offline");
+        return values;
+    }
+
+    private boolean pluginEnabled(String name) {
+        return Bukkit.getPluginManager().isPluginEnabled(name);
+    }
+
     public Component getMotdComponent() {
-        if (components.isEmpty()) return Component.empty();
-        Component combined = components.get(0);
-        for (int i = 1; i < components.size(); i++) {
-            combined = combined.append(Component.newline()).append(components.get(i));
+        if (lines.isEmpty()) return Component.empty();
+        Map<String, String> live = livePlaceholders();
+        Component combined = Component.empty();
+        for (int i = 0; i < lines.size(); i++) {
+            if (i > 0) combined = combined.append(Component.newline());
+            String resolved = MotdTemplateEngine.expand(lines.get(i), live);
+            String prepared = emojisEnabled ? EmojiRegistry.replaceAliases(resolved, emojiAliases) : resolved;
+            try {
+                combined = combined.append(MotdFormatter.parse(prepared));
+            } catch (RuntimeException exception) {
+                combined = combined.append(Component.text(prepared));
+            }
         }
         return combined;
     }
