@@ -1,14 +1,11 @@
-# AETHERIUM-MOTD 0.4.0
-# MiniMessage: https://docs.advntr.dev/minimessage/format.html
-# No se aplica un límite artificial de caracteres desde el plugin.
-# El protocolo y la interfaz del cliente Minecraft conservan sus propios límites.
+# AETHERIUM-MOTD 0.6.0
+# Paper 1.21.4 · Java 21 · MiniMessage
+# Los ajustes nuevos son opcionales y no alteran el perfil 0.5.0 si quedan desactivados.
 
 settings:
   enabled: true
   active-profile: celestial
 
-# Plantillas reutilizables. Se insertan en las líneas con {{nombre}}.
-# Puedes crear todas las que quieras. Admiten MiniMessage y alias de emojis.
 templates:
   title: "<gradient:#7542A8:#B987D0>༺ AETHERIUM ༻</gradient>"
   ornament: "<gradient:#7542A8:#E8C76F>✧━━━━✦━━━━✧</gradient>"
@@ -21,7 +18,6 @@ profiles:
     lines:
       - "{{ornament}} {{title}} {{ornament}}"
       - "{{celestial}} {{motto}} {{gold}}"
-    # Las plantillas aquí reemplazan a las globales solo para este perfil.
     templates: {}
   abismal:
     lines:
@@ -36,7 +32,51 @@ profiles:
       - "<#7542A8>❖ ━</#7542A8> <gradient:#8C5DB5:#F1D27A>༺ AETHERIUM ༻</gradient> <#E8C76F>━ ❖</#E8C76F>"
       - "<#B987D0>♛</#B987D0> <gradient:#B987D0:#E8C76F>Tu destino aún no está escrito</gradient> <#E8C76F>♛</#E8C76F>"
 
-# Alias sencillos opcionales. También puedes escribir Unicode directamente.
+# Rotación por intervalos entre diseños. Se selecciona el diseño vigente en cada ping.
+rotation:
+  enabled: false
+  interval-seconds: 30
+  designs: [celestial, abismal, astral]
+
+designs:
+  celestial:
+    effect: celestial
+    lines:
+      - "<bold>༺ AETHERIUM ༻</bold>"
+      - "<gold>✦ Un mundo donde los dioses también pueden caer ✦</gold>"
+  abismal:
+    effect: demonic
+    lines:
+      - "༺ AETHERIUM · ABISMO ༻"
+      - "<red>Desciende y reclama tu destino</red>"
+  astral:
+    effect: astral
+    lines:
+      - "༺ AETHERIUM · ASTRAL ༻"
+      - "<light_purple>Las estrellas guardan tu historia</light_purple>"
+
+effects:
+  enabled: false
+  mode: celestial # celestial, demonic, astral, aurora, imperial o none
+
+# Los iconos se cargan desde plugins/AETHERIUM-MOTD/icons/ (PNG recomendado, 64x64).
+icons:
+  enabled: false
+  rotation-seconds: 60
+
+maintenance:
+  enabled: false
+  motd: "<red>✦ AETHERIUM está en mantenimiento ✦</red>\n<gray>Volveremos pronto.</gray>"
+
+event:
+  enabled: false
+  name: "Festival de AETHERIUM"
+  starts-at: "2027-01-01T20:00:00-03:00"
+  started-text: "¡El evento ya comenzó!"
+
+backups:
+  keep: 10
+
 emojis:
   enabled: true
   aliases:
