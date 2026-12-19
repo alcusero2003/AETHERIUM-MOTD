@@ -220,6 +220,17 @@ public final class MotdManager {
         values.put("core_status", pluginEnabled("AetheriumCore") ? "online" : "offline");
         values.put("worlds_status", pluginEnabled("AETHERIUM-WORLDS") ? "online" : "offline");
         values.put("event", plugin.getConfig().getString("event.name", ""));
+        values.put("server_status", plugin.getConfig().getBoolean("maintenance.enabled", false) ? "maintenance" : "online");
+        values.put("maintenance_reason", plugin.getConfig().getString("maintenance.reason", ""));
+        values.put("maintenance_eta", plugin.getConfig().getString("maintenance.estimated-end", ""));
+        if (plugin.getConfig().getBoolean("event.enabled", false)) {
+            try {
+                long seconds = java.time.Duration.between(java.time.Instant.now(),
+                        java.time.OffsetDateTime.parse(plugin.getConfig().getString("event.starts-at", "")).toInstant()).getSeconds();
+                if (seconds <= 0) values.put("countdown", plugin.getConfig().getString("event.started-text", "¡El evento ya comenzó!"));
+                else values.put("countdown", (seconds / 86400) + "d " + ((seconds % 86400) / 3600) + "h " + ((seconds % 3600) / 60) + "m");
+            } catch (RuntimeException exception) { values.put("countdown", "fecha-invalida"); }
+        } else values.put("countdown", "");
         values.put("characters_status", pluginEnabled("AETHERIUM-CHARACTERS") ? "online" : "offline");
         values.put("divinidades_status", pluginEnabled("AETHERIUM-DIVINIDADES") ? "online" : "offline");
         MotdRuntimeStatus runtime = new MotdRuntimeStatus();
