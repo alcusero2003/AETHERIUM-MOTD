@@ -54,6 +54,10 @@ Crea la carpeta `plugins/AETHERIUM-MOTD/icons/`, coloca allí varios iconos cuad
 ## Backups
 Los backups automáticos pueden ejecutarse al iniciar y cada `backups.interval-hours` (24 por defecto); `backups.automatic` y `backups.auto-on-start` permiten desactivarlos. `backups.keep` controla la retención. El historial de acciones administrativas se guarda en `logs/admin.log`.\n\n`/amotd backup create` copia el `config.yml` actual a `plugins/AETHERIUM-MOTD/backups/`. Se conservan las últimas `backups.keep` copias. `/amotd backup restore` restaura la más reciente y recarga la configuración.
 
+## Historial y seguridad
+
+Las acciones administrativas ejecutadas mediante `/amotd` se registran en `plugins/AETHERIUM-MOTD/logs/admin.log`. Los perfiles importados se validan y se limitan a la carpeta `profiles-export`; no se permite cargar rutas externas.
+
 ## Compilar
 Requiere JDK 21 y Gradle:
 ```bash
