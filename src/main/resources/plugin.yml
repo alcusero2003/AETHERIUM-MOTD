@@ -3,12 +3,12 @@ version: ${version}
 main: com.aetherium.motd.AetheriumMotdPlugin
 api-version: '1.21'
 softdepend: [AetheriumCore, AETHERIUM-WORLDS]
-description: MOTD avanzado con editor de líneas, plantillas, gradientes HEX y perfiles.
+description: MOTD avanzado con perfiles, rotación de diseños, efectos, eventos y mantenimiento.
 author: AETHERIUM
 commands:
   aetheriummotd:
     description: Administra el MOTD de AETHERIUM.
-    usage: "/aetheriummotd <help|profiles|profile <nombre|create|delete>|line <set|add|remove>|template <set|set-profile|delete|delete-profile>|reload|preview|info>"
+    usage: "/aetheriummotd <help|profiles|profile|line|template|maintenance|effect|event|backup|reload|preview|info>"
     aliases: [amotd]
 permissions:
   aetherium.motd.admin:
