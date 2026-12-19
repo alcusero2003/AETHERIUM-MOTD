@@ -11,7 +11,7 @@ public final class AetheriumMotdPlugin extends JavaPlugin {
     public void onEnable() {
         saveDefaultConfig();
         motdManager = new MotdManager(this);
-        featureManager = new MotdFeatureManager(this);
+        featureManager = new MotdFeatureManager(this, motdManager);
         getServer().getPluginManager().registerEvents(new MotdListener(motdManager, featureManager), this);
 
         PluginCommand command = getCommand("aetheriummotd");
