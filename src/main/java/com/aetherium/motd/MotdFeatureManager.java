@@ -93,8 +93,8 @@ public final class MotdFeatureManager {
                 Object daysValue = slot.get("days");
                 boolean dayMatches = daysValue == null || daysValue.toString().equalsIgnoreCase("all")
                         || daysValue.toString().toLowerCase(Locale.ROOT).contains(today);
-                String start = String.valueOf(slot.getOrDefault("start", "00:00"));
-                String end = String.valueOf(slot.getOrDefault("end", "23:59"));
+                String start = String.valueOf(slot.containsKey("start") ? slot.get("start") : "00:00");
+                String end = String.valueOf(slot.containsKey("end") ? slot.get("end") : "23:59");
                 try {
                     LocalTime from = LocalTime.parse(start);
                     LocalTime to = LocalTime.parse(end);
