@@ -6,7 +6,6 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
 import java.io.IOException;
-import java.util.Map;
 import java.util.regex.Pattern;
 
 /** Safe import/export of individual MOTD profiles. */
@@ -26,7 +25,7 @@ public final class MotdProfileIO {
         if (!folder.exists() && !folder.mkdirs()) throw new IOException("No se pudo crear profiles-export.");
         File output = new File(folder, name.toLowerCase() + ".yml");
         YamlConfiguration yaml = new YamlConfiguration();
-        yaml.set("profile", profile.getValues(true));
+        copySection(profile, yaml.createSection("profile"));
         yaml.save(output);
         return output;
     }
@@ -42,9 +41,18 @@ public final class MotdProfileIO {
         Object rawLines = section.get("lines");
         if (!(rawLines instanceof java.util.List<?> lines) || lines.isEmpty()
                 || lines.stream().anyMatch(value -> !(value instanceof String))) return false;
-        plugin.getConfig().set("profiles." + name.toLowerCase(), section.getValues(false));
+        plugin.getConfig().set("profiles." + name.toLowerCase(), null);
+        copySection(section, plugin.getConfig().createSection("profiles." + name.toLowerCase()));
         plugin.saveConfig();
         return true;
+    }
+
+    private void copySection(ConfigurationSection source, ConfigurationSection target) {
+        for (String key : source.getKeys(false)) {
+            ConfigurationSection child = source.getConfigurationSection(key);
+            if (child != null) copySection(child, target.createSection(key));
+            else target.set(key, source.get(key));
+        }
     }
 
     private boolean valid(String name) {
