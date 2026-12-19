@@ -83,6 +83,9 @@ event:
 
 backups:
   keep: 10
+  automatic: true
+  auto-on-start: true
+  interval-hours: 24
 
 emojis:
   enabled: true
