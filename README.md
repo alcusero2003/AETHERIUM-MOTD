@@ -3,14 +3,14 @@
 Plugin Paper 1.21.4 · Java 21. Mantiene el editor, perfiles, plantillas MiniMessage, alias Unicode y marcadores de 0.5.0, y agrega herramientas para administrar la presentación del servidor desde el juego.
 
 ## Funciones 0.6.0
-- Rotación automática de diseños MOTD por intervalo, configurable y sin animación falsa: cambia el diseño servido en cada ventana de rotación.
+- Rotación secuencial o aleatoria sin repetición inmediata, configurable por intervalos; la selección aleatoria se mantiene por ventana para que no parpadee entre pings.\n- Programación por día y franja horaria, con zona horaria configurable y diseños especiales durante eventos.
 - Rotación de iconos desde `plugins/AETHERIUM-MOTD/icons/` (PNG 64x64 recomendado).
 - Efectos de color: celestial, demonic, astral, aurora e imperial.
 - Modo mantenimiento con mensaje MiniMessage propio.
 - Eventos con nombre y cuenta regresiva ISO-8601.
-- Marcadores dinámicos: `%online%`, `%max_players%`, `%world_count%`, `%server_version%`, `%tps%`, `%uptime%`, `%event%`, `%countdown%`, `%server_status%`, `%core_status%`, `%worlds_status%`.
+- Marcadores dinámicos: `%online%`, `%max_players%`, `%world_count%`, `%server_version%`, `%tps%`, `%tps_5m%`, `%tps_15m%`, `%uptime%`, `%ram_used%`, `%ram_max%`, `%worlds_list%`, `%worlds_players%`, `%modules_status%`, `%event%`, `%countdown%`, `%server_status%`, `%maintenance_reason%`, `%maintenance_eta%`, `%core_status%`, `%worlds_status%`, `%characters_status%`, `%divinidades_status%`.
 - Copias de seguridad automáticas al crear una copia manual, retención configurable y restauración de la última copia.
-- Continúa siendo independiente: CORE y WORLDS son opcionales.
+- Integración opcional con CORE, WORLDS, CHARACTERS y DIVINIDADES: detección por nombre de plugin, sin dependencias obligatorias ni fallos si faltan.\n- Panel administrativo por comandos para estadísticas, módulos detectados y transferencia de perfiles YAML.\n- Continúa siendo independiente: todos los módulos AETHERIUM son opcionales.
 
 ## Comandos
 ```text
@@ -18,7 +18,7 @@ Plugin Paper 1.21.4 · Java 21. Mantiene el editor, perfiles, plantillas MiniMes
 /amotd profiles
 /amotd profile <nombre>
 /amotd profile create <nombre>
-/amotd profile delete <nombre>
+/amotd profile delete <nombre>\n/amotd profile export <nombre>\n/amotd profile import <nombre>
 /amotd line set <n> <MiniMessage...>
 /amotd line add <MiniMessage...>
 /amotd line remove <n>
@@ -31,7 +31,7 @@ Plugin Paper 1.21.4 · Java 21. Mantiene el editor, perfiles, plantillas MiniMes
 /amotd event set <nombre-sin-espacios> <fecha-ISO-8601>
 /amotd event clear
 /amotd backup create
-/amotd backup restore
+/amotd backup restore\n/amotd stats\n/amotd modules\n/amotd rotation mode <sequential|random>
 /amotd preview
 /amotd reload
 /amotd info
@@ -49,7 +49,7 @@ Crea la carpeta `plugins/AETHERIUM-MOTD/icons/`, coloca allí varios iconos cuad
 - `/amotd maintenance on [mensaje]` activa el estado de mantenimiento. `off` lo desactiva.
 - `/amotd event set <nombre> <fecha>` configura el evento y su cuenta regresiva; `clear` lo desactiva.
 - Los marcadores de TPS y uptime se resuelven en cada ping. TPS representa la media de 1 minuto reportada por Paper.
-- Los indicadores CORE/WORLDS indican si el plugin está habilitado; no certifican la salud de todos sus módulos.
+- Los indicadores de módulos muestran si el plugin correspondiente está habilitado; no certifican la salud interna de todos sus servicios.\n- `/amotd stats` muestra jugadores, mundos, TPS de 1/5/15 minutos, uptime y memoria JVM.\n- `/amotd modules` detecta CORE, WORLDS, CHARACTERS y DIVINIDADES de forma independiente.\n- `/amotd maintenance on <motivo> [fecha-ISO-8601]` permite anunciar el motivo y la estimación de regreso.\n- `rotation.schedule` admite entradas con `days`, `start`, `end` y `design`; `rotation.timezone` define la zona horaria. Los horarios tienen prioridad sobre el modo secuencial/aleatorio. `event.design` se muestra durante la ventana del evento (`starts-at` a `ends-at`).\n- `/amotd profile export <nombre>` y `import <nombre>` intercambian perfiles en `plugins/AETHERIUM-MOTD/profiles-export/`.
 
 ## Backups
 `/amotd backup create` copia el `config.yml` actual a `plugins/AETHERIUM-MOTD/backups/`. Se conservan las últimas `backups.keep` copias. `/amotd backup restore` restaura la más reciente y recarga la configuración.
