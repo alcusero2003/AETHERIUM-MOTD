@@ -162,20 +162,35 @@ public final class MotdCommand implements CommandExecutor, TabCompleter {
             sender.sendMessage(Component.text("Evento y cuenta regresiva desactivados.", NamedTextColor.GREEN));
             return;
         }
+        if (args.length == 3 && args[1].equalsIgnoreCase("design")) {
+            String design = args[2];
+            if (plugin.getConfig().getConfigurationSection("designs." + design) == null) {
+                sender.sendMessage(Component.text("No existe el diseño '" + design + "'.", NamedTextColor.RED));
+                return;
+            }
+            plugin.getConfig().set("event.design", design);
+            plugin.saveConfig();
+            sender.sendMessage(Component.text("Diseño especial de evento: " + design, NamedTextColor.GREEN));
+            return;
+        }
         if (args.length >= 4 && args[1].equalsIgnoreCase("set")) {
             String name = args[2];
             String date = args[3];
             try {
-                java.time.OffsetDateTime.parse(date);
+                java.time.OffsetDateTime start = java.time.OffsetDateTime.parse(date);
+                java.time.OffsetDateTime end = args.length >= 5
+                        ? java.time.OffsetDateTime.parse(args[4])
+                        : start.plusHours(Math.max(1L, plugin.getConfig().getLong("event.duration-hours", 6L)));
+                if (!end.isAfter(start)) throw new java.time.format.DateTimeParseException("La fecha final debe ser posterior al inicio.", args.length >= 5 ? args[4] : date, 0);
+                plugin.getConfig().set("event.enabled", true);
+                plugin.getConfig().set("event.name", name);
+                plugin.getConfig().set("event.starts-at", start.toString());
+                plugin.getConfig().set("event.ends-at", end.toString());
+                plugin.saveConfig();
+                sender.sendMessage(Component.text("Evento configurado: " + name + " · " + start + " → " + end, NamedTextColor.GREEN));
             } catch (java.time.format.DateTimeParseException exception) {
-                sender.sendMessage(Component.text("Fecha inválida. Usa ISO-8601 con zona, por ejemplo 2027-01-01T20:00:00-03:00.", NamedTextColor.RED));
-                return;
+                sender.sendMessage(Component.text("Fecha inválida. Usa ISO-8601 con zona; puedes indicar inicio y fin. Ejemplo: 2027-01-01T20:00:00-03:00.", NamedTextColor.RED));
             }
-            plugin.getConfig().set("event.enabled", true);
-            plugin.getConfig().set("event.name", name);
-            plugin.getConfig().set("event.starts-at", date);
-            plugin.saveConfig();
-            sender.sendMessage(Component.text("Evento configurado: " + name + " · " + date, NamedTextColor.GREEN));
             return;
         }
         sender.sendMessage(Component.text("Uso: /amotd event set <nombre> <fecha-ISO-8601> | /amotd event clear", NamedTextColor.YELLOW));
@@ -328,7 +343,7 @@ public final class MotdCommand implements CommandExecutor, TabCompleter {
                 "/amotd template set|set-profile|delete|delete-profile · plantillas",
                 "/amotd maintenance <on|off> [motivo] [fecha-ISO] · mantenimiento",
                 "/amotd effect <celestial|demonic|astral|aurora|imperial|none> · efecto",
-                "/amotd event set <nombre> <fecha-ISO-8601> | clear · eventos",
+                "/amotd event set <nombre> <inicio-ISO> [fin-ISO] | design <id> | clear · eventos",
                 "/amotd backup <create|restore> · copias de config", "/amotd profile export|import <nombre> · compartir perfiles",
                 "/amotd rotation mode <sequential|random> · selección de diseños",
                 "/amotd stats · métricas del servidor", "/amotd modules · módulos AETHERIUM detectados", "/amotd gui · panel visual", "/amotd preview · vista previa",
@@ -358,7 +373,7 @@ public final class MotdCommand implements CommandExecutor, TabCompleter {
                 case "template" -> filter(List.of("set", "set-profile", "delete", "delete-profile"), args[1]);
                 case "maintenance" -> filter(List.of("on", "off"), args[1]);
                 case "effect" -> filter(List.of("celestial", "demonic", "astral", "aurora", "imperial", "none"), args[1]);
-                case "event" -> filter(List.of("set", "clear"), args[1]);
+                case "event" -> filter(List.of("set", "clear", "design"), args[1]);
                 case "backup" -> filter(List.of("create", "restore"), args[1]);
                 case "rotation" -> filter(List.of("mode"), args[1]);
                 default -> List.of();
