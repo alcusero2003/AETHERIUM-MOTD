@@ -24,5 +24,9 @@ capabilities:
   - maintenance-status
   - event-countdown
   - server-statistics
+  - world-statistics
+  - optional-module-discovery
+  - scheduled-design-rotation
+  - profile-import-export
   - configuration-backups
 resources: []
