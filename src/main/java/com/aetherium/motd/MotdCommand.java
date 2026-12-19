@@ -19,13 +19,15 @@ public final class MotdCommand implements CommandExecutor, TabCompleter {
     private final JavaPlugin plugin;
     private final MotdManager manager;
     private final MotdFeatureManager features;
-    private final MotdBackupManager backups;\n    private final MotdProfileIO profileIO;
+    private final MotdBackupManager backups;
+    private final MotdProfileIO profileIO;
 
     public MotdCommand(JavaPlugin plugin, MotdManager manager, MotdFeatureManager features, MotdBackupManager backups) {
         this.plugin = plugin;
         this.manager = manager;
         this.features = features;
-        this.backups = backups;\n        this.profileIO = new MotdProfileIO(plugin);
+        this.backups = backups;
+        this.profileIO = new MotdProfileIO(plugin);
     }
 
     @Override
@@ -54,7 +56,10 @@ public final class MotdCommand implements CommandExecutor, TabCompleter {
             case "maintenance" -> handleMaintenance(sender, args);
             case "effect" -> handleEffect(sender, args);
             case "event" -> handleEvent(sender, args);
-            case "backup" -> handleBackup(sender, args);\n            case "stats" -> handleStats(sender);\n            case "modules" -> handleModules(sender);\n            case "rotation" -> handleRotation(sender, args);
+            case "backup" -> handleBackup(sender, args);
+            case "stats" -> handleStats(sender);
+            case "modules" -> handleModules(sender);
+            case "rotation" -> handleRotation(sender, args);
             case "reload" -> {
                 if (!sender.hasPermission("aetherium.motd.reload")) {
                     sender.sendMessage(Component.text("No tienes permiso para recargar el MOTD.", NamedTextColor.RED));
@@ -103,7 +108,9 @@ public final class MotdCommand implements CommandExecutor, TabCompleter {
                 catch (java.time.format.DateTimeParseException ignored) { }
             }
             plugin.getConfig().set("maintenance.reason", detail);
-            plugin.getConfig().set("maintenance.motd", "<red>✦ AETHERIUM · MANTENIMIENTO ✦</red>\\n<gray>%maintenance_reason%</gray>\\n<gray>Estimación: %maintenance_eta%</gray>");
+            plugin.getConfig().set("maintenance.motd", "<red>✦ AETHERIUM · MANTENIMIENTO ✦</red>\
+<gray>%maintenance_reason%</gray>\
+<gray>Estimación: %maintenance_eta%</gray>");
         }
         plugin.saveConfig();
         sender.sendMessage(Component.text("Modo mantenimiento " + (enabled ? "activado." : "desactivado."), NamedTextColor.GREEN));
@@ -215,7 +222,17 @@ public final class MotdCommand implements CommandExecutor, TabCompleter {
             else sender.sendMessage(Component.text("No se pudo crear. Usa un nombre válido y comprueba que no exista.", NamedTextColor.RED));
             return;
         }
-        if (args.length == 3 && args[1].equalsIgnoreCase("export")) {\n            try { sender.sendMessage(Component.text("Perfil exportado: " + profileIO.exportProfile(args[2]).getPath(), NamedTextColor.GREEN)); }\n            catch (Exception exception) { sender.sendMessage(Component.text("No se pudo exportar: " + exception.getMessage(), NamedTextColor.RED)); }\n            return;\n        }\n        if (args.length == 3 && args[1].equalsIgnoreCase("import")) {\n            try { if (profileIO.importProfile(args[2])) { manager.reload(); sender.sendMessage(Component.text("Perfil importado: " + args[2], NamedTextColor.GREEN)); } else sender.sendMessage(Component.text("Archivo de perfil inválido o inexistente.", NamedTextColor.RED)); }\n            catch (Exception exception) { sender.sendMessage(Component.text("No se pudo importar: " + exception.getMessage(), NamedTextColor.RED)); }\n            return;\n        }\n        if (args.length == 3 && args[1].equalsIgnoreCase("delete")) {
+        if (args.length == 3 && args[1].equalsIgnoreCase("export")) {
+            try { sender.sendMessage(Component.text("Perfil exportado: " + profileIO.exportProfile(args[2]).getPath(), NamedTextColor.GREEN)); }
+            catch (Exception exception) { sender.sendMessage(Component.text("No se pudo exportar: " + exception.getMessage(), NamedTextColor.RED)); }
+            return;
+        }
+        if (args.length == 3 && args[1].equalsIgnoreCase("import")) {
+            try { if (profileIO.importProfile(args[2])) { manager.reload(); sender.sendMessage(Component.text("Perfil importado: " + args[2], NamedTextColor.GREEN)); } else sender.sendMessage(Component.text("Archivo de perfil inválido o inexistente.", NamedTextColor.RED)); }
+            catch (Exception exception) { sender.sendMessage(Component.text("No se pudo importar: " + exception.getMessage(), NamedTextColor.RED)); }
+            return;
+        }
+        if (args.length == 3 && args[1].equalsIgnoreCase("delete")) {
             if (manager.deleteProfile(args[2])) sender.sendMessage(Component.text("Perfil '" + args[2] + "' eliminado.", NamedTextColor.GREEN));
             else sender.sendMessage(Component.text("No se pudo eliminar. No puedes borrar 'celestial' ni el perfil activo; cambia de perfil primero.", NamedTextColor.RED));
             return;
@@ -289,7 +306,9 @@ public final class MotdCommand implements CommandExecutor, TabCompleter {
                 "/amotd maintenance <on|off> [motivo] [fecha-ISO] · mantenimiento",
                 "/amotd effect <celestial|demonic|astral|aurora|imperial|none> · efecto",
                 "/amotd event set <nombre> <fecha-ISO-8601> | clear · eventos",
-                "/amotd backup <create|restore> · copias de config", "/amotd profile export|import <nombre> · compartir perfiles",\n                "/amotd rotation mode <sequential|random> · selección de diseños",\n                "/amotd stats · métricas del servidor", "/amotd modules · módulos AETHERIUM detectados", "/amotd preview · vista previa",
+                "/amotd backup <create|restore> · copias de config", "/amotd profile export|import <nombre> · compartir perfiles",
+                "/amotd rotation mode <sequential|random> · selección de diseños",
+                "/amotd stats · métricas del servidor", "/amotd modules · módulos AETHERIUM detectados", "/amotd preview · vista previa",
                 "/amotd reload · recargar", "/amotd info · estado")) {
             sender.sendMessage(Component.text(line, NamedTextColor.YELLOW));
         }
@@ -317,7 +336,8 @@ public final class MotdCommand implements CommandExecutor, TabCompleter {
                 case "maintenance" -> filter(List.of("on", "off"), args[1]);
                 case "effect" -> filter(List.of("celestial", "demonic", "astral", "aurora", "imperial", "none"), args[1]);
                 case "event" -> filter(List.of("set", "clear"), args[1]);
-                case "backup" -> filter(List.of("create", "restore"), args[1]);\n                case "rotation" -> filter(List.of("mode"), args[1]);
+                case "backup" -> filter(List.of("create", "restore"), args[1]);
+                case "rotation" -> filter(List.of("mode"), args[1]);
                 default -> List.of();
             };
         }
