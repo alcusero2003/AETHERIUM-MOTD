@@ -79,6 +79,7 @@ event:
   starts-at: "2027-01-01T20:00:00-03:00"
   ends-at: "2027-01-02T02:00:00-03:00"
   design: "" # Diseño especial mientras el evento esté activo
+  duration-hours: 6 # Duración predeterminada cuando no se indica fecha final
   started-text: "¡El evento ya comenzó!"
 
 backups:
