@@ -2,7 +2,7 @@ name: AETHERIUM-MOTD
 version: ${version}
 main: com.aetherium.motd.AetheriumMotdPlugin
 api-version: '1.21'
-softdepend: [AetheriumCore, AETHERIUM-CORE, AETHERIUM-WORLDS, AetheriumWorlds, AETHERIUM-CHARACTERS, AetheriumCharacters, AETHERIUM-DIVINIDADES-, AetheriumDivinidades]
+softdepend: [AetheriumCore, AETHERIUM-CORE, AETHERIUM-WORLDS, AetheriumWorlds, AETHERIUM-CHARACTERS, AetheriumCharacters, AETHERIUM-DIVINIDADES, AETHERIUM-DIVINIDADES-, AetheriumDivinidades]
 description: MOTD avanzado con perfiles, rotación de diseños, efectos, eventos y mantenimiento.
 author: AETHERIUM
 commands:
