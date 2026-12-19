@@ -21,13 +21,15 @@ public final class MotdCommand implements CommandExecutor, TabCompleter {
     private final MotdFeatureManager features;
     private final MotdBackupManager backups;
     private final MotdProfileIO profileIO;
+    private final MotdAdminMenu adminMenu;
 
-    public MotdCommand(JavaPlugin plugin, MotdManager manager, MotdFeatureManager features, MotdBackupManager backups) {
+    public MotdCommand(JavaPlugin plugin, MotdManager manager, MotdFeatureManager features, MotdBackupManager backups, MotdAdminMenu adminMenu) {
         this.plugin = plugin;
         this.manager = manager;
         this.features = features;
         this.backups = backups;
         this.profileIO = new MotdProfileIO(plugin);
+        this.adminMenu = adminMenu;
     }
 
     @Override
@@ -60,6 +62,7 @@ public final class MotdCommand implements CommandExecutor, TabCompleter {
             case "stats" -> handleStats(sender);
             case "modules" -> handleModules(sender);
             case "rotation" -> handleRotation(sender, args);
+            case "gui" -> adminMenu.open(sender);
             case "reload" -> {
                 if (!sender.hasPermission("aetherium.motd.reload")) {
                     sender.sendMessage(Component.text("No tienes permiso para recargar el MOTD.", NamedTextColor.RED));
@@ -308,7 +311,7 @@ public final class MotdCommand implements CommandExecutor, TabCompleter {
                 "/amotd event set <nombre> <fecha-ISO-8601> | clear · eventos",
                 "/amotd backup <create|restore> · copias de config", "/amotd profile export|import <nombre> · compartir perfiles",
                 "/amotd rotation mode <sequential|random> · selección de diseños",
-                "/amotd stats · métricas del servidor", "/amotd modules · módulos AETHERIUM detectados", "/amotd preview · vista previa",
+                "/amotd stats · métricas del servidor", "/amotd modules · módulos AETHERIUM detectados", "/amotd gui · panel visual", "/amotd preview · vista previa",
                 "/amotd reload · recargar", "/amotd info · estado")) {
             sender.sendMessage(Component.text(line, NamedTextColor.YELLOW));
         }
@@ -318,7 +321,7 @@ public final class MotdCommand implements CommandExecutor, TabCompleter {
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         if (args.length == 1) {
             List<String> choices = new ArrayList<>();
-            if (sender.hasPermission("aetherium.motd.admin")) choices.addAll(List.of("help", "profiles", "profile", "line", "template", "info", "maintenance", "effect", "event", "backup", "stats", "modules", "rotation"));
+            if (sender.hasPermission("aetherium.motd.admin")) choices.addAll(List.of("help", "profiles", "profile", "line", "template", "info", "maintenance", "effect", "event", "backup", "stats", "modules", "rotation", "gui"));
             if (sender.hasPermission("aetherium.motd.preview")) choices.add("preview");
             if (sender.hasPermission("aetherium.motd.reload")) choices.add("reload");
             return filter(choices, args[0]);
