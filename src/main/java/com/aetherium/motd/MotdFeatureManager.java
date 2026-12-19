@@ -32,6 +32,7 @@ public final class MotdFeatureManager {
     private final MotdRuntimeStatus runtimeStatus = new MotdRuntimeStatus();
     private List<File> icons = List.of();
     private int previousRandomIndex = -1;
+    private long previousRandomBucket = Long.MIN_VALUE;
 
     public MotdFeatureManager(JavaPlugin plugin, MotdManager legacyManager) {
         this.plugin = plugin;
@@ -112,12 +113,17 @@ public final class MotdFeatureManager {
         if (designs.isEmpty()) return null;
         String mode = plugin.getConfig().getString("rotation.mode", "sequential");
         if ("random".equalsIgnoreCase(mode) && designs.size() > 1) {
-            int index;
-            do {
-                index = java.util.concurrent.ThreadLocalRandom.current().nextInt(designs.size());
-            } while (index == previousRandomIndex);
-            previousRandomIndex = index;
-            return designs.get(index);
+            int interval = Math.max(5, plugin.getConfig().getInt("rotation.interval-seconds", 30));
+            long bucket = Instant.now().getEpochSecond() / interval;
+            if (bucket != previousRandomBucket) {
+                int index;
+                do {
+                    index = java.util.concurrent.ThreadLocalRandom.current().nextInt(designs.size());
+                } while (index == previousRandomIndex);
+                previousRandomIndex = index;
+                previousRandomBucket = bucket;
+            }
+            return designs.get(previousRandomIndex);
         }
         int interval = Math.max(5, plugin.getConfig().getInt("rotation.interval-seconds", 30));
         int index = (int) Math.floorMod(Instant.now().getEpochSecond() / interval, designs.size());
@@ -164,7 +170,7 @@ public final class MotdFeatureManager {
                 case "countdown" -> countdown();
                 case "server_status" -> plugin.getConfig().getBoolean("maintenance.enabled", false) ? "maintenance" : "online";
                 case "maintenance_reason" -> plugin.getConfig().getString("maintenance.reason", "");
-                case "maintenance_eta" -> plugin.getConfig().getString("maintenance.estimated-end", "");
+                case "maintenance_eta" -> maintenanceEta();
                 default -> runtimeStatus.placeholder(key);
             };
             if (value == null) value = matcher.group();
@@ -172,6 +178,18 @@ public final class MotdFeatureManager {
         }
         matcher.appendTail(result);
         return result.toString();
+    }
+
+    private String maintenanceEta() {
+        String target = plugin.getConfig().getString("maintenance.estimated-end", "");
+        if (target == null || target.isBlank()) return "por anunciar";
+        try {
+            long seconds = Duration.between(Instant.now(), OffsetDateTime.parse(target).toInstant()).getSeconds();
+            if (seconds <= 0) return "en breve";
+            return TimeUnit.SECONDS.toHours(seconds) + "h " + (TimeUnit.SECONDS.toMinutes(seconds) % 60) + "m";
+        } catch (DateTimeParseException exception) {
+            return target;
+        }
     }
 
     private String countdown() {
