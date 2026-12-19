@@ -8,8 +8,8 @@ import org.bukkit.event.server.ServerListPingEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
-import java.time.DayOfWeek;
 import java.time.Duration;
+import java.time.DateTimeException;
 import java.time.Instant;
 import java.time.LocalTime;
 import java.time.OffsetDateTime;
@@ -86,8 +86,14 @@ public final class MotdFeatureManager {
 
         List<Map<?, ?>> schedule = plugin.getConfig().getMapList("rotation.schedule");
         if (!schedule.isEmpty()) {
-            java.time.ZonedDateTime now = java.time.ZonedDateTime.now(
-                    ZoneId.of(plugin.getConfig().getString("rotation.timezone", ZoneId.systemDefault().getId())));
+            ZoneId zone;
+            try {
+                zone = ZoneId.of(plugin.getConfig().getString("rotation.timezone", ZoneId.systemDefault().getId()));
+            } catch (DateTimeException exception) {
+                plugin.getLogger().warning("Zona horaria inválida en rotation.timezone; se usará la zona local.");
+                zone = ZoneId.systemDefault();
+            }
+            java.time.ZonedDateTime now = java.time.ZonedDateTime.now(zone);
             String today = now.getDayOfWeek().name().toLowerCase(Locale.ROOT);
             LocalTime time = now.toLocalTime();
             for (Map<?, ?> slot : schedule) {
@@ -102,7 +108,8 @@ public final class MotdFeatureManager {
                     boolean timeMatches = from.equals(to) || (from.isBefore(to)
                             ? !time.isBefore(from) && time.isBefore(to)
                             : !time.isBefore(from) || time.isBefore(to));
-                    if (dayMatches && timeMatches) return String.valueOf(slot.get("design"));
+                    Object design = slot.get("design");
+                    if (dayMatches && timeMatches && design instanceof String designId && !designId.isBlank()) return designId;
                 } catch (RuntimeException exception) {
                     plugin.getLogger().warning("Horario MOTD inválido: " + slot);
                 }
