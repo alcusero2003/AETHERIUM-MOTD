@@ -1,4 +1,4 @@
-# AETHERIUM-MOTD 0.4.0
+# AETHERIUM-MOTD 0.5.0
 
 Plugin independiente para Paper 1.21.4 y Java 21.
 
@@ -59,7 +59,7 @@ Requiere JDK 21 y Gradle. Las pruebas unitarias se ejecutan con `gradle test`; l
 ```bash
 gradle clean build
 ```
-El JAR se genera en `build/libs/AETHERIUM-MOTD-0.4.0.jar`.
+El JAR se genera en `build/libs/AETHERIUM-MOTD-0.5.0.jar`.
 
 ## Instalar
 1. Copia el JAR en la carpeta `plugins` del servidor Paper 1.21.4.
@@ -69,3 +69,19 @@ El JAR se genera en `build/libs/AETHERIUM-MOTD-0.4.0.jar`.
 
 ## Límites reales
 El plugin no aplica truncamiento propio, pero no puede eliminar los límites del protocolo Minecraft ni el espacio visual de la lista de servidores. El cliente puede recortar textos largos; algunos emojis dependen de la fuente instalada y pueden mostrarse como tofu/cuadrados. El MOTD no admite imágenes ni animación real.
+
+
+## Marcadores dinámicos 0.5.0
+
+Estos marcadores se resuelven en cada ping de la lista de servidores, por lo que reflejan el estado actual sin reiniciar el plugin:
+
+| Marcador | Valor |
+|---|---|
+| `{{online}}` | Jugadores conectados |
+| `{{max_players}}` | Capacidad máxima |
+| `{{world_count}}` | Mundos actualmente cargados |
+| `{{server_version}}` | Versión de Minecraft del servidor |
+| `{{core_status}}` | `online` u `offline` según AETHERIUM-CORE |
+| `{{worlds_status}}` | `online` u `offline` según AETHERIUM-WORLDS |
+
+Los marcadores desconocidos se conservan literalmente. CORE y WORLDS son dependencias opcionales: MOTD sigue funcionando sin ellos y muestra `offline` en sus indicadores. Los valores de estado indican presencia/habilitación del plugin, no certifican la salud interna de todos sus módulos.
