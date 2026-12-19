@@ -219,6 +219,15 @@ public final class MotdManager {
         values.put("server_version", Bukkit.getMinecraftVersion());
         values.put("core_status", pluginEnabled("AetheriumCore") ? "online" : "offline");
         values.put("worlds_status", pluginEnabled("AETHERIUM-WORLDS") ? "online" : "offline");
+        values.put("event", plugin.getConfig().getString("event.name", ""));
+        values.put("characters_status", pluginEnabled("AETHERIUM-CHARACTERS") ? "online" : "offline");
+        values.put("divinidades_status", pluginEnabled("AETHERIUM-DIVINIDADES") ? "online" : "offline");
+        MotdRuntimeStatus runtime = new MotdRuntimeStatus();
+        for (String key : List.of("tps", "tps_5m", "tps_15m", "uptime", "ram_used", "ram_max",
+                "worlds_list", "worlds_players", "modules_status")) {
+            String value = runtime.placeholder(key);
+            if (value != null) values.put(key, value);
+        }
         return values;
     }
 
