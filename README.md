@@ -52,7 +52,7 @@ Crea la carpeta `plugins/AETHERIUM-MOTD/icons/`, coloca allí varios iconos cuad
 - Los indicadores de módulos muestran si el plugin correspondiente está habilitado; no certifican la salud interna de todos sus servicios.\n- `/amotd stats` muestra jugadores, mundos, TPS de 1/5/15 minutos, uptime y memoria JVM.\n- `/amotd modules` detecta CORE, WORLDS, CHARACTERS y DIVINIDADES de forma independiente.\n- `/amotd maintenance on <motivo> [fecha-ISO-8601]` permite anunciar el motivo y la estimación de regreso.\n- `rotation.schedule` admite entradas con `days`, `start`, `end` y `design`; `rotation.timezone` define la zona horaria. Los horarios tienen prioridad sobre el modo secuencial/aleatorio. `event.design` se muestra durante la ventana del evento (`starts-at` a `ends-at`).\n- `/amotd profile export <nombre>` y `import <nombre>` intercambian perfiles en `plugins/AETHERIUM-MOTD/profiles-export/`.
 
 ## Backups
-`/amotd backup create` copia el `config.yml` actual a `plugins/AETHERIUM-MOTD/backups/`. Se conservan las últimas `backups.keep` copias. `/amotd backup restore` restaura la más reciente y recarga la configuración.
+Los backups automáticos pueden ejecutarse al iniciar y cada `backups.interval-hours` (24 por defecto); `backups.automatic` y `backups.auto-on-start` permiten desactivarlos. `backups.keep` controla la retención. El historial de acciones administrativas se guarda en `logs/admin.log`.\n\n`/amotd backup create` copia el `config.yml` actual a `plugins/AETHERIUM-MOTD/backups/`. Se conservan las últimas `backups.keep` copias. `/amotd backup restore` restaura la más reciente y recarga la configuración.
 
 ## Compilar
 Requiere JDK 21 y Gradle:
