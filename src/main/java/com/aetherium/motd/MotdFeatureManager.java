@@ -8,26 +8,30 @@ import org.bukkit.event.server.ServerListPingEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
-import java.lang.management.ManagementFactory;
+import java.time.DayOfWeek;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalTime;
 import java.time.OffsetDateTime;
+import java.time.ZoneId;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** Optional 0.6.0 MOTD runtime layer. Legacy profiles remain the fallback. */
+/** Optional MOTD runtime layer. Legacy profiles remain the fallback. */
 public final class MotdFeatureManager {
     private static final MiniMessage MINI = MiniMessage.miniMessage();
     private static final Pattern PLACEHOLDER = Pattern.compile("%([a-zA-Z0-9_]+)%");
     private final JavaPlugin plugin;
     private final MotdManager legacyManager;
-    private final long startedAt = ManagementFactory.getRuntimeMXBean().getStartTime();
+    private final MotdRuntimeStatus runtimeStatus = new MotdRuntimeStatus();
     private List<File> icons = List.of();
+    private int previousRandomIndex = -1;
 
     public MotdFeatureManager(JavaPlugin plugin, MotdManager legacyManager) {
         this.plugin = plugin;
@@ -43,9 +47,9 @@ public final class MotdFeatureManager {
             return true;
         }
 
+        String effect = plugin.getConfig().getString("effects.mode", "none");
         if (!plugin.getConfig().getBoolean("rotation.enabled", false)) {
             applyIcon(event);
-            String effect = plugin.getConfig().getString("effects.mode", "none");
             if (plugin.getConfig().getBoolean("effects.enabled", false)
                     && effect != null && !effect.equalsIgnoreCase("none")) {
                 event.motd(renderLines(legacyManager.getLines(), effect));
@@ -54,26 +58,80 @@ public final class MotdFeatureManager {
             return false;
         }
 
-        List<String> designs = plugin.getConfig().getStringList("rotation.designs");
-        if (designs.isEmpty()) {
+        String selected = selectDesign();
+        if (selected == null || selected.isBlank()) {
             applyIcon(event);
             return false;
         }
-        int interval = Math.max(5, plugin.getConfig().getInt("rotation.interval-seconds", 30));
-        int index = (int) Math.floorMod(Instant.now().getEpochSecond() / interval, designs.size());
-        String selected = designs.get(index);
         ConfigurationSection design = plugin.getConfig().getConfigurationSection("designs." + selected);
         if (design == null) {
-            plugin.getLogger().warning("Diseño MOTD inexistente en rotation.designs: " + selected);
+            plugin.getLogger().warning("Diseño MOTD inexistente: " + selected);
             applyIcon(event);
             return false;
         }
 
         List<String> lines = design.getStringList("lines");
-        String effect = design.getString("effect", plugin.getConfig().getString("effects.mode", "none"));
-        event.motd(renderLines(lines, effect));
+        String designEffect = design.getString("effect", effect);
+        event.motd(renderLines(lines, designEffect));
         applyIcon(event);
         return true;
+    }
+
+    private String selectDesign() {
+        if (plugin.getConfig().getBoolean("event.enabled", false)) {
+            String eventDesign = plugin.getConfig().getString("event.design", "");
+            if (!eventDesign.isBlank() && eventIsActive()) return eventDesign;
+        }
+
+        List<Map<?, ?>> schedule = plugin.getConfig().getMapList("rotation.schedule");
+        if (!schedule.isEmpty()) {
+            java.time.ZonedDateTime now = java.time.ZonedDateTime.now(
+                    ZoneId.of(plugin.getConfig().getString("rotation.timezone", ZoneId.systemDefault().getId())));
+            String today = now.getDayOfWeek().name().toLowerCase(Locale.ROOT);
+            LocalTime time = now.toLocalTime();
+            for (Map<?, ?> slot : schedule) {
+                Object daysValue = slot.get("days");
+                boolean dayMatches = daysValue == null || daysValue.toString().equalsIgnoreCase("all")
+                        || daysValue.toString().toLowerCase(Locale.ROOT).contains(today);
+                String start = String.valueOf(slot.getOrDefault("start", "00:00"));
+                String end = String.valueOf(slot.getOrDefault("end", "23:59"));
+                try {
+                    LocalTime from = LocalTime.parse(start);
+                    LocalTime to = LocalTime.parse(end);
+                    boolean timeMatches = from.equals(to) || (from.isBefore(to)
+                            ? !time.isBefore(from) && time.isBefore(to)
+                            : !time.isBefore(from) || time.isBefore(to));
+                    if (dayMatches && timeMatches) return String.valueOf(slot.get("design"));
+                } catch (RuntimeException exception) {
+                    plugin.getLogger().warning("Horario MOTD inválido: " + slot);
+                }
+            }
+        }
+
+        List<String> designs = plugin.getConfig().getStringList("rotation.designs");
+        if (designs.isEmpty()) return null;
+        String mode = plugin.getConfig().getString("rotation.mode", "sequential");
+        if ("random".equalsIgnoreCase(mode) && designs.size() > 1) {
+            int index;
+            do {
+                index = java.util.concurrent.ThreadLocalRandom.current().nextInt(designs.size());
+            } while (index == previousRandomIndex);
+            previousRandomIndex = index;
+            return designs.get(index);
+        }
+        int interval = Math.max(5, plugin.getConfig().getInt("rotation.interval-seconds", 30));
+        int index = (int) Math.floorMod(Instant.now().getEpochSecond() / interval, designs.size());
+        return designs.get(index);
+    }
+
+    private boolean eventIsActive() {
+        try {
+            Instant start = OffsetDateTime.parse(plugin.getConfig().getString("event.starts-at", "")).toInstant();
+            Instant end = OffsetDateTime.parse(plugin.getConfig().getString("event.ends-at", "")).toInstant();
+            return !Instant.now().isBefore(start) && Instant.now().isBefore(end);
+        } catch (RuntimeException ignored) {
+            return false;
+        }
     }
 
     private Component renderLines(List<String> lines, String effect) {
@@ -90,7 +148,7 @@ public final class MotdFeatureManager {
         try {
             return MINI.deserialize(input);
         } catch (RuntimeException exception) {
-            plugin.getLogger().warning("MiniMessage inválido en el MOTD 0.6.0; se muestra como texto plano.");
+            plugin.getLogger().warning("MiniMessage inválido en el MOTD; se muestra como texto plano.");
             return Component.text(input);
         }
     }
@@ -102,19 +160,14 @@ public final class MotdFeatureManager {
         while (matcher.find()) {
             String key = matcher.group(1).toLowerCase(Locale.ROOT);
             String value = switch (key) {
-                case "online" -> Integer.toString(Bukkit.getOnlinePlayers().size());
-                case "max_players" -> Integer.toString(Bukkit.getMaxPlayers());
-                case "world_count" -> Integer.toString(Bukkit.getWorlds().size());
-                case "server_version" -> Bukkit.getMinecraftVersion();
-                case "tps" -> String.format(Locale.ROOT, "%.1f", Math.min(20.0, Bukkit.getTPS()[0]));
-                case "uptime" -> formatDuration(Math.max(0L, System.currentTimeMillis() - startedAt));
                 case "event" -> plugin.getConfig().getString("event.name", "");
                 case "countdown" -> countdown();
                 case "server_status" -> plugin.getConfig().getBoolean("maintenance.enabled", false) ? "maintenance" : "online";
-                case "core_status" -> Bukkit.getPluginManager().isPluginEnabled("AetheriumCore") ? "online" : "offline";
-                case "worlds_status" -> Bukkit.getPluginManager().isPluginEnabled("AETHERIUM-WORLDS") ? "online" : "offline";
-                default -> matcher.group();
+                case "maintenance_reason" -> plugin.getConfig().getString("maintenance.reason", "");
+                case "maintenance_eta" -> plugin.getConfig().getString("maintenance.estimated-end", "");
+                default -> runtimeStatus.placeholder(key);
             };
+            if (value == null) value = matcher.group();
             matcher.appendReplacement(result, Matcher.quoteReplacement(value));
         }
         matcher.appendTail(result);
@@ -123,9 +176,8 @@ public final class MotdFeatureManager {
 
     private String countdown() {
         if (!plugin.getConfig().getBoolean("event.enabled", false)) return "";
-        String target = plugin.getConfig().getString("event.starts-at", "");
         try {
-            Instant instant = OffsetDateTime.parse(target).toInstant();
+            Instant instant = OffsetDateTime.parse(plugin.getConfig().getString("event.starts-at", "")).toInstant();
             long seconds = Duration.between(Instant.now(), instant).getSeconds();
             if (seconds <= 0) return plugin.getConfig().getString("event.started-text", "¡El evento ya comenzó!");
             long days = TimeUnit.SECONDS.toDays(seconds);
@@ -135,14 +187,6 @@ public final class MotdFeatureManager {
         } catch (DateTimeParseException exception) {
             return "fecha-invalida";
         }
-    }
-
-    private String formatDuration(long millis) {
-        long seconds = TimeUnit.MILLISECONDS.toSeconds(millis);
-        long days = seconds / 86400;
-        long hours = (seconds % 86400) / 3600;
-        long minutes = (seconds % 3600) / 60;
-        return days + "d " + hours + "h " + minutes + "m";
     }
 
     private String applyEffect(String line, String effect) {
@@ -169,9 +213,7 @@ public final class MotdFeatureManager {
                 && (file.getName().toLowerCase(Locale.ROOT).endsWith(".png")
                 || file.getName().toLowerCase(Locale.ROOT).endsWith(".jpg")));
         List<File> found = new ArrayList<>();
-        if (files != null) {
-            for (File file : files) found.add(file);
-        }
+        if (files != null) for (File file : files) found.add(file);
         found.sort((a, b) -> a.getName().compareToIgnoreCase(b.getName()));
         icons = List.copyOf(found);
     }
