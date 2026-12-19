@@ -69,7 +69,9 @@ icons:
 
 maintenance:
   enabled: false
-  motd: "<red>✦ AETHERIUM está en mantenimiento ✦</red>\n<gray>Volveremos pronto.</gray>"
+  motd: "<red>✦ AETHERIUM está en mantenimiento ✦</red>\n<gray>%maintenance_reason%</gray>\n<gray>Estimación: %maintenance_eta%</gray>"
+  reason: "Estamos realizando mejoras en el servidor."
+  estimated-end: ""
 
 event:
   enabled: false
