@@ -14,6 +14,11 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.StandardOpenOption;
+import java.time.OffsetDateTime;
 
 public final class MotdCommand implements CommandExecutor, TabCompleter {
     private final JavaPlugin plugin;
@@ -42,6 +47,7 @@ public final class MotdCommand implements CommandExecutor, TabCompleter {
             sender.sendMessage(Component.text("No tienes permiso para ejecutar este comando.", NamedTextColor.RED));
             return true;
         }
+        audit(sender, args);
         if (args.length == 0 || args[0].equalsIgnoreCase("help")) {
             sendHelp(sender);
             return true;
@@ -93,6 +99,20 @@ public final class MotdCommand implements CommandExecutor, TabCompleter {
             default -> sendHelp(sender);
         }
         return true;
+    }
+
+    private void audit(CommandSender sender, String[] args) {
+        File folder = new File(plugin.getDataFolder(), "logs");
+        if (!folder.exists() && !folder.mkdirs()) return;
+        File log = new File(folder, "admin.log");
+        String entry = OffsetDateTime.now() + " | " + sender.getName() + " | /amotd "
+                + String.join(" ", args) + System.lineSeparator();
+        try {
+            Files.writeString(log.toPath(), entry, StandardCharsets.UTF_8,
+                    StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+        } catch (IOException exception) {
+            plugin.getLogger().warning("No se pudo guardar el historial administrativo: " + exception.getMessage());
+        }
     }
 
     private void handleMaintenance(CommandSender sender, String[] args) {
