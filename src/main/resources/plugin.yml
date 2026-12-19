@@ -8,7 +8,7 @@ author: AETHERIUM
 commands:
   aetheriummotd:
     description: Administra el MOTD de AETHERIUM.
-    usage: "/aetheriummotd <help|profiles|profile|line|template|maintenance|effect|event|backup|stats|modules|rotation|reload|preview|info>"
+    usage: "/aetheriummotd <help|profiles|profile|line|template|maintenance|effect|event|backup|stats|modules|rotation|gui|reload|preview|info>"
     aliases: [amotd]
 permissions:
   aetherium.motd.admin:
