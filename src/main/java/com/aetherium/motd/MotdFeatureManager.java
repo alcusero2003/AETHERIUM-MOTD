@@ -16,7 +16,6 @@ import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -26,11 +25,13 @@ public final class MotdFeatureManager {
     private static final MiniMessage MINI = MiniMessage.miniMessage();
     private static final Pattern PLACEHOLDER = Pattern.compile("%([a-zA-Z0-9_]+)%");
     private final JavaPlugin plugin;
+    private final MotdManager legacyManager;
     private final long startedAt = ManagementFactory.getRuntimeMXBean().getStartTime();
     private List<File> icons = List.of();
 
-    public MotdFeatureManager(JavaPlugin plugin) {
+    public MotdFeatureManager(JavaPlugin plugin, MotdManager legacyManager) {
         this.plugin = plugin;
+        this.legacyManager = legacyManager;
         refreshIcons();
     }
 
@@ -44,6 +45,12 @@ public final class MotdFeatureManager {
 
         if (!plugin.getConfig().getBoolean("rotation.enabled", false)) {
             applyIcon(event);
+            String effect = plugin.getConfig().getString("effects.mode", "none");
+            if (plugin.getConfig().getBoolean("effects.enabled", false)
+                    && effect != null && !effect.equalsIgnoreCase("none")) {
+                event.motd(renderLines(legacyManager.getLines(), effect));
+                return true;
+            }
             return false;
         }
 
@@ -64,16 +71,19 @@ public final class MotdFeatureManager {
 
         List<String> lines = design.getStringList("lines");
         String effect = design.getString("effect", plugin.getConfig().getString("effects.mode", "none"));
+        event.motd(renderLines(lines, effect));
+        applyIcon(event);
+        return true;
+    }
+
+    private Component renderLines(List<String> lines, String effect) {
         Component motd = Component.empty();
         for (int i = 0; i < lines.size(); i++) {
             if (i > 0) motd = motd.append(Component.newline());
-            String line = resolve(lines.get(i));
-            line = applyEffect(line, effect);
+            String line = applyEffect(resolve(lines.get(i)), effect);
             motd = motd.append(parse(line));
         }
-        event.motd(motd);
-        applyIcon(event);
-        return true;
+        return motd;
     }
 
     private Component parse(String input) {
