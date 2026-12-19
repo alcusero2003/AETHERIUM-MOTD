@@ -89,12 +89,22 @@ public final class MotdCommand implements CommandExecutor, TabCompleter {
 
     private void handleMaintenance(CommandSender sender, String[] args) {
         if (args.length < 2 || !(args[1].equalsIgnoreCase("on") || args[1].equalsIgnoreCase("off"))) {
-            sender.sendMessage(Component.text("Uso: /amotd maintenance <on|off> [mensaje MiniMessage]", NamedTextColor.YELLOW));
+            sender.sendMessage(Component.text("Uso: /amotd maintenance <on|off> [motivo] [fecha-ISO-8601]", NamedTextColor.YELLOW));
             return;
         }
         boolean enabled = args[1].equalsIgnoreCase("on");
         plugin.getConfig().set("maintenance.enabled", enabled);
-        if (enabled && args.length >= 3) plugin.getConfig().set("maintenance.motd", joinFrom(args, 2));
+        if (enabled && args.length >= 3) {
+            String detail = joinFrom(args, 2);
+            String[] parts = detail.split(" ");
+            if (parts.length > 1 && parts[parts.length - 1].matches("\\d{4}-\\d{2}-\\d{2}T.*")) {
+                String eta = parts[parts.length - 1];
+                try { java.time.OffsetDateTime.parse(eta); plugin.getConfig().set("maintenance.estimated-end", eta); detail = String.join(" ", java.util.Arrays.copyOf(parts, parts.length - 1)); }
+                catch (java.time.format.DateTimeParseException ignored) { }
+            }
+            plugin.getConfig().set("maintenance.reason", detail);
+            plugin.getConfig().set("maintenance.motd", "<red>✦ AETHERIUM · MANTENIMIENTO ✦</red>\\n<gray>%maintenance_reason%</gray>\\n<gray>Estimación: %maintenance_eta%</gray>");
+        }
         plugin.saveConfig();
         sender.sendMessage(Component.text("Modo mantenimiento " + (enabled ? "activado." : "desactivado."), NamedTextColor.GREEN));
     }
@@ -274,7 +284,7 @@ public final class MotdCommand implements CommandExecutor, TabCompleter {
         sender.sendMessage(Component.text("༺ AETHERIUM-MOTD 0.6.0 ༻", NamedTextColor.GOLD));
         for (String line : List.of(
                 "/amotd profiles · listar perfiles", "/amotd profile <nombre> · cambiar perfil",
-                "/amotd profile create|delete <nombre> · gestionar perfiles", "/amotd line set|add|remove · editar líneas",
+                "/amotd profile create|delete|export|import <nombre> · gestionar perfiles", "/amotd line set|add|remove · editar líneas",
                 "/amotd template set|set-profile|delete|delete-profile · plantillas",
                 "/amotd maintenance <on|off> [motivo] [fecha-ISO] · mantenimiento",
                 "/amotd effect <celestial|demonic|astral|aurora|imperial|none> · efecto",
@@ -289,7 +299,7 @@ public final class MotdCommand implements CommandExecutor, TabCompleter {
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         if (args.length == 1) {
             List<String> choices = new ArrayList<>();
-            if (sender.hasPermission("aetherium.motd.admin")) choices.addAll(List.of("help", "profiles", "profile", "line", "template", "info", "maintenance", "effect", "event", "backup"));
+            if (sender.hasPermission("aetherium.motd.admin")) choices.addAll(List.of("help", "profiles", "profile", "line", "template", "info", "maintenance", "effect", "event", "backup", "stats", "modules", "rotation"));
             if (sender.hasPermission("aetherium.motd.preview")) choices.add("preview");
             if (sender.hasPermission("aetherium.motd.reload")) choices.add("reload");
             return filter(choices, args[0]);
@@ -297,7 +307,7 @@ public final class MotdCommand implements CommandExecutor, TabCompleter {
         if (!sender.hasPermission("aetherium.motd.admin")) return List.of();
         if (args.length == 2 && args[0].equalsIgnoreCase("profile")) {
             List<String> choices = new ArrayList<>(manager.getAvailableProfiles());
-            choices.addAll(List.of("create", "delete"));
+            choices.addAll(List.of("create", "delete", "export", "import"));
             return filter(choices, args[1]);
         }
         if (args.length == 2) {
