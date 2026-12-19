@@ -108,9 +108,9 @@ public final class MotdCommand implements CommandExecutor, TabCompleter {
                 catch (java.time.format.DateTimeParseException ignored) { }
             }
             plugin.getConfig().set("maintenance.reason", detail);
-            plugin.getConfig().set("maintenance.motd", "<red>✦ AETHERIUM · MANTENIMIENTO ✦</red>\
-<gray>%maintenance_reason%</gray>\
-<gray>Estimación: %maintenance_eta%</gray>");
+            plugin.getConfig().set("maintenance.motd", "<red>✦ AETHERIUM · MANTENIMIENTO ✦</red>" + "\n"
+                    + "<gray>%maintenance_reason%</gray>" + "\n"
+                    + "<gray>Estimación: %maintenance_eta%</gray>");
         }
         plugin.saveConfig();
         sender.sendMessage(Component.text("Modo mantenimiento " + (enabled ? "activado." : "desactivado."), NamedTextColor.GREEN));
