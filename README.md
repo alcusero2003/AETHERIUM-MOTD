@@ -10,7 +10,7 @@ Plugin Paper 1.21.4 · Java 21. Mantiene el editor, perfiles, plantillas MiniMes
 - Eventos con nombre y cuenta regresiva ISO-8601.
 - Marcadores dinámicos: `%online%`, `%max_players%`, `%world_count%`, `%server_version%`, `%tps%`, `%tps_5m%`, `%tps_15m%`, `%uptime%`, `%ram_used%`, `%ram_max%`, `%worlds_list%`, `%worlds_players%`, `%modules_status%`, `%event%`, `%countdown%`, `%server_status%`, `%maintenance_reason%`, `%maintenance_eta%`, `%core_status%`, `%worlds_status%`, `%characters_status%`, `%divinidades_status%`.
 - Copias de seguridad automáticas al crear una copia manual, retención configurable y restauración de la última copia.
-- Integración opcional con CORE, WORLDS, CHARACTERS y DIVINIDADES: detección por nombre de plugin, sin dependencias obligatorias ni fallos si faltan.\n- Panel administrativo por comandos para estadísticas, módulos detectados y transferencia de perfiles YAML.\n- Continúa siendo independiente: todos los módulos AETHERIUM son opcionales.
+- Integración opcional con CORE, WORLDS, CHARACTERS y DIVINIDADES: detección por nombre de plugin, sin dependencias obligatorias ni fallos si faltan.\n- Panel administrativo visual dentro del juego (`/amotd gui`) para cambiar perfil, previsualizar, activar/desactivar mantenimiento, crear backups y consultar estadísticas.\n- Panel de administración por comandos para estadísticas, módulos detectados y transferencia de perfiles YAML.\n- Continúa siendo independiente: todos los módulos AETHERIUM son opcionales.
 
 ## Comandos
 ```text
