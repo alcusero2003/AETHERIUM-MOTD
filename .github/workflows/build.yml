@@ -2,7 +2,7 @@ name: Build AETHERIUM-MOTD
 
 on:
   push:
-    branches: [main]
+    branches: [main, "feature/**"]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -23,10 +23,17 @@ jobs:
           java-version: '21'
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
-      - name: Build plugin
-        run: gradle clean build
+      - name: Run tests and build
+        run: gradle clean test build --no-daemon
+      - name: Verify plugin metadata
+        run: |
+          JAR="$(find build/libs -maxdepth 1 -name '*.jar' ! -name '*-sources.jar' | head -n 1)"
+          test -n "$JAR"
+          jar tf "$JAR" | grep -q '^plugin.yml$'
+          unzip -p "$JAR" plugin.yml | grep -q 'version: 0.6.0'
       - name: Upload plugin JAR
         uses: actions/upload-artifact@v4
         with:
-          name: AETHERIUM-MOTD-0.5.0
+          name: AETHERIUM-MOTD-0.6.0
           path: build/libs/*.jar
+          if-no-files-found: error
