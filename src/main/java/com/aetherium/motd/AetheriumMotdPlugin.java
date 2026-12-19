@@ -23,6 +23,12 @@ public final class AetheriumMotdPlugin extends JavaPlugin {
         }
 
         MotdBackupManager backupManager = new MotdBackupManager(this);
+        if (getConfig().getBoolean("backups.auto-on-start", true)) backupManager.createBackup();
+        if (getConfig().getBoolean("backups.automatic", true)) {
+            long hours = Math.max(1L, getConfig().getLong("backups.interval-hours", 24L));
+            long intervalTicks = hours * 60L * 60L * 20L;
+            getServer().getScheduler().runTaskTimer(this, backupManager::createBackup, intervalTicks, intervalTicks);
+        }
         adminMenu = new MotdAdminMenu(this, motdManager, backupManager);
         getServer().getPluginManager().registerEvents(adminMenu, this);
         MotdCommand executor = new MotdCommand(this, motdManager, featureManager, backupManager, adminMenu);
