@@ -5,12 +5,14 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 public final class AetheriumMotdPlugin extends JavaPlugin {
     private MotdManager motdManager;
+    private MotdFeatureManager featureManager;
 
     @Override
     public void onEnable() {
         saveDefaultConfig();
         motdManager = new MotdManager(this);
-        getServer().getPluginManager().registerEvents(new MotdListener(motdManager), this);
+        featureManager = new MotdFeatureManager(this);
+        getServer().getPluginManager().registerEvents(new MotdListener(motdManager, featureManager), this);
 
         PluginCommand command = getCommand("aetheriummotd");
         if (command == null) {
@@ -19,9 +21,9 @@ public final class AetheriumMotdPlugin extends JavaPlugin {
             return;
         }
 
-        MotdCommand executor = new MotdCommand(this, motdManager);
+        MotdCommand executor = new MotdCommand(this, motdManager, featureManager, new MotdBackupManager(this));
         command.setExecutor(executor);
         command.setTabCompleter(executor);
-        getLogger().info("AETHERIUM-MOTD 0.4.0 habilitado. Perfil: " + motdManager.getActiveProfile());
+        getLogger().info("AETHERIUM-MOTD 0.6.0 habilitado. Perfil: " + motdManager.getActiveProfile());
     }
 }
