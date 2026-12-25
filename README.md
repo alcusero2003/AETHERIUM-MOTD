@@ -1,87 +1,69 @@
-# AETHERIUM-MOTD 0.5.0
+# AETHERIUM-MOTD 0.6.0
 
-Plugin independiente para Paper 1.21.4 y Java 21.
+Plugin Paper 1.21.4 · Java 21. Mantiene el editor, perfiles, plantillas MiniMessage, alias Unicode y marcadores de 0.5.0, y agrega herramientas para administrar la presentación del servidor desde el juego.
 
-## Funciones
-- Editor en el juego para cambiar, agregar y eliminar líneas del MOTD.
-- Editor de plantillas globales y específicas del perfil, sin abrir `config.yml`.
-- MiniMessage: colores HEX, gradientes, negrita, cursiva, subrayado, tachado y decoraciones.
-- Plantillas reutilizables con marcadores como `{{title}}`, `{{ornament}}` y `{{motto}}`.
-- Gestión de perfiles desde el juego: crear copias y eliminar perfiles no activos.
-- Emojis Unicode y alias configurables como `:star:`, `:crown:` y `:sword:`.
-- Componentes MOTD preparados al cargar/recargar la configuración para evitar parsearlos en cada ping.
-- Si una línea contiene MiniMessage inválido, se registra una advertencia y se muestra como texto plano.
-- No impone un límite artificial de caracteres en la configuración ni recorta las líneas.
+## Funciones 0.6.0
+- Rotación secuencial o aleatoria sin repetición inmediata, configurable por intervalos; la selección aleatoria se mantiene por ventana para que no parpadee entre pings.\n- Programación por día y franja horaria, con zona horaria configurable y diseños especiales durante eventos.
+- Rotación de iconos desde `plugins/AETHERIUM-MOTD/icons/` (PNG 64x64 recomendado).
+- Efectos de color: celestial, demonic, astral, aurora e imperial.
+- Modo mantenimiento con mensaje MiniMessage propio.
+- Eventos con nombre y cuenta regresiva ISO-8601.
+- Marcadores dinámicos: `%online%`, `%max_players%`, `%world_count%`, `%server_version%`, `%tps%`, `%tps_5m%`, `%tps_15m%`, `%uptime%`, `%ram_used%`, `%ram_max%`, `%worlds_list%`, `%worlds_players%`, `%modules_status%`, `%event%`, `%countdown%`, `%server_status%`, `%maintenance_reason%`, `%maintenance_eta%`, `%core_status%`, `%worlds_status%`, `%characters_status%`, `%divinidades_status%`.
+- Copias de seguridad automáticas al crear una copia manual, retención configurable y restauración de la última copia.
+- Integración opcional con CORE, WORLDS, CHARACTERS y DIVINIDADES: detección por nombre de plugin, sin dependencias obligatorias ni fallos si faltan.\n- Panel administrativo visual dentro del juego (`/amotd gui`) para cambiar perfil, previsualizar, activar/desactivar mantenimiento, crear backups y consultar estadísticas.\n- Panel de administración por comandos para estadísticas, módulos detectados y transferencia de perfiles YAML.\n- Continúa siendo independiente: todos los módulos AETHERIUM son opcionales.
 
-## Editor desde el juego
-
-Los comandos guardan los cambios directamente en la configuración y actualizan la vista previa sin reiniciar:
-
+## Comandos
 ```text
-/amotd line set 1 <MiniMessage...>
+/amotd help
+/amotd profiles
+/amotd profile <nombre>
+/amotd profile create <nombre>
+/amotd profile delete <nombre>\n/amotd profile export <nombre>\n/amotd profile import <nombre>
+/amotd line set <n> <MiniMessage...>
 /amotd line add <MiniMessage...>
-/amotd line remove 2
-
-/amotd template set title <MiniMessage...>
-/amotd template set-profile title <MiniMessage...>
-/amotd template delete title
-/amotd template delete-profile title
-
+/amotd line remove <n>
+/amotd template set <nombre> <MiniMessage...>
+/amotd template set-profile <nombre> <MiniMessage...>
+/amotd template delete <nombre>
+/amotd template delete-profile <nombre>
+/amotd maintenance <on|off> [mensaje MiniMessage]
+/amotd effect <celestial|demonic|astral|aurora|imperial|none>
+/amotd event set <nombre-sin-espacios> <fecha-ISO-8601>
+/amotd event clear
+/amotd backup create
+/amotd backup restore\n/amotd stats\n/amotd modules\n/amotd rotation mode <sequential|random>
 /amotd preview
+/amotd reload
+/amotd info
 ```
 
-Ejemplos:
+Fecha de evento: usa una fecha ISO-8601 con zona horaria, por ejemplo `2027-01-01T20:00:00-03:00`.
 
-```text
-/amotd line set 1 <gradient:#7542A8:#E8C76F>༺ AETHERIUM ༻</gradient>
-/amotd template set motto <gradient:#B987D0:#F3D45F>Los dioses también pueden caer</gradient>
-/amotd line add <#E8C76F>✦ Bienvenido a AETHERIUM ✦</#E8C76F>
-```
+## Configuración de rotación
+Activa `rotation.enabled: true`, define `rotation.interval-seconds` y enumera los IDs bajo `rotation.designs`. Cada ID debe existir en `designs.<id>` y contener `lines`. Cada diseño puede indicar un efecto propio.
 
-Los números de línea comienzan en 1. Las plantillas globales se comparten entre perfiles; las plantillas específicas solo afectan al perfil activo. Al usar `set-profile`, la plantilla local tiene prioridad sobre la global con el mismo nombre.
+## Iconos
+Crea la carpeta `plugins/AETHERIUM-MOTD/icons/`, coloca allí varios iconos cuadrados PNG y activa `icons.enabled: true`. La selección rota según `icons.rotation-seconds`. El cliente de Minecraft decide cómo muestra el icono en su lista de servidores.
 
-## Perfiles
-- `/amotd profiles`: lista perfiles.
-- `/amotd profile <nombre>`: activa un perfil.
-- `/amotd profile create <nombre>`: crea una copia del perfil activo.
-- `/amotd profile delete <nombre>`: elimina un perfil que no esté activo. El perfil `celestial` está protegido.
+## Mantenimiento, eventos y estadísticas
+- `/amotd maintenance on [mensaje]` activa el estado de mantenimiento. `off` lo desactiva.
+- `/amotd event set <nombre> <inicio-ISO> [fin-ISO]` configura el evento y su cuenta regresiva; si no se indica fin, usa `event.duration-hours`. `/amotd event design <id>` asigna un diseño especial existente; `clear` lo desactiva.
+- Los marcadores de TPS y uptime se resuelven en cada ping. TPS representa la media de 1 minuto reportada por Paper.
+- Los indicadores de módulos muestran si el plugin correspondiente está habilitado; no certifican la salud interna de todos sus servicios.\n- `/amotd stats` muestra jugadores, mundos, TPS de 1/5/15 minutos, uptime y memoria JVM.\n- `/amotd modules` detecta CORE, WORLDS, CHARACTERS y DIVINIDADES de forma independiente.\n- `/amotd maintenance on <motivo> [fecha-ISO-8601]` permite anunciar el motivo y la estimación de regreso.\n- `rotation.schedule` admite entradas con `days`, `start`, `end` y `design`; `rotation.timezone` define la zona horaria. Los horarios tienen prioridad sobre el modo secuencial/aleatorio. `event.design` se muestra durante la ventana del evento (`starts-at` a `ends-at`).\n- `/amotd profile export <nombre>` y `import <nombre>` intercambian perfiles en `plugins/AETHERIUM-MOTD/profiles-export/`.
 
-## Otros comandos
-- `/amotd help`: ayuda.
-- `/amotd preview`: vista previa en el chat.
-- `/amotd reload`: recarga `config.yml`.
-- `/amotd info`: información del plugin.
+## Backups
+Los backups automáticos pueden ejecutarse al iniciar y cada `backups.interval-hours` (24 por defecto); `backups.automatic` y `backups.auto-on-start` permiten desactivarlos. `backups.keep` controla la retención. El historial de acciones administrativas se guarda en `logs/admin.log`.\n\n`/amotd backup create` copia el `config.yml` actual a `plugins/AETHERIUM-MOTD/backups/`. Se conservan las últimas `backups.keep` copias. `/amotd backup restore` restaura la más reciente y recarga la configuración.
 
-Permiso de administración: `aetherium.motd.admin`. Los permisos `aetherium.motd.reload` y `aetherium.motd.preview` funcionan de forma independiente.
+## Historial y seguridad
+
+Las acciones administrativas ejecutadas mediante `/amotd` se registran en `plugins/AETHERIUM-MOTD/logs/admin.log`. Los perfiles importados se validan y se limitan a la carpeta `profiles-export`; no se permite cargar rutas externas.
 
 ## Compilar
-Requiere JDK 21 y Gradle. Las pruebas unitarias se ejecutan con `gradle test`; la compilación completa usa:
+Requiere JDK 21 y Gradle:
 ```bash
-gradle clean build
+gradle clean test build
 ```
-El JAR se genera en `build/libs/AETHERIUM-MOTD-0.5.0.jar`.
+El JAR se genera en `build/libs/AETHERIUM-MOTD-0.6.0.jar`.
 
-## Instalar
-1. Copia el JAR en la carpeta `plugins` del servidor Paper 1.21.4.
-2. Inicia el servidor para generar `plugins/AETHERIUM-MOTD/config.yml`.
-3. Administra las líneas y plantillas con `/amotd` o edita la configuración.
-4. Usa `/amotd preview` para revisar el resultado.
-
-## Límites reales
-El plugin no aplica truncamiento propio, pero no puede eliminar los límites del protocolo Minecraft ni el espacio visual de la lista de servidores. El cliente puede recortar textos largos; algunos emojis dependen de la fuente instalada y pueden mostrarse como tofu/cuadrados. El MOTD no admite imágenes ni animación real.
-
-
-## Marcadores dinámicos 0.5.0
-
-Estos marcadores se resuelven en cada ping de la lista de servidores, por lo que reflejan el estado actual sin reiniciar el plugin:
-
-| Marcador | Valor |
-|---|---|
-| `{{online}}` | Jugadores conectados |
-| `{{max_players}}` | Capacidad máxima |
-| `{{world_count}}` | Mundos actualmente cargados |
-| `{{server_version}}` | Versión de Minecraft del servidor |
-| `{{core_status}}` | `online` u `offline` según AETHERIUM-CORE |
-| `{{worlds_status}}` | `online` u `offline` según AETHERIUM-WORLDS |
-
-Los marcadores desconocidos se conservan literalmente. CORE y WORLDS son dependencias opcionales: MOTD sigue funcionando sin ellos y muestra `offline` en sus indicadores. Los valores de estado indican presencia/habilitación del plugin, no certifican la salud interna de todos sus módulos.
+## Compatibilidad
+Paper 1.21.4, Java 21. El modo de rotación y los iconos están desactivados por defecto para preservar el MOTD del perfil anterior. El plugin no fuerza animaciones en la lista de servidores ni elimina los límites de presentación del cliente Minecraft.

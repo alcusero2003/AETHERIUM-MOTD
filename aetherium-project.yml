@@ -2,7 +2,7 @@ schemaVersion: 1
 id: aetherium-motd
 name: AETHERIUM-MOTD
 type: paper-plugin
-version: 0.5.0
+version: 0.6.0
 minecraft: "1.21.4"
 java: ">=21"
 platforms:
@@ -19,4 +19,14 @@ capabilities:
   - motd-profiles
   - minimessage-templates
   - live-server-placeholders
+  - rotating-motd-designs
+  - rotating-server-icons
+  - maintenance-status
+  - event-countdown
+  - server-statistics
+  - world-statistics
+  - optional-module-discovery
+  - scheduled-design-rotation
+  - profile-import-export
+  - configuration-backups
 resources: []
