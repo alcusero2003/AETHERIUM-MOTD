@@ -220,7 +220,7 @@ public final class MotdFeatureManager {
                 return "En curso · termina en " + formatCountdown(Duration.between(now, end).getSeconds());
             }
             return "Evento finalizado";
-        } catch (DateTimeParseException | DateTimeException exception) {
+        } catch (DateTimeException exception) {
             return "fecha-invalida";
         }
     }
