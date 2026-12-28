@@ -42,6 +42,14 @@ Fecha de evento: usa una fecha ISO-8601 con zona horaria, por ejemplo `2027-01-0
 ## Configuración de rotación
 Activa `rotation.enabled: true`, define `rotation.interval-seconds` y enumera los IDs bajo `rotation.designs`. Cada ID debe existir en `designs.<id>` y contener `lines`. Cada diseño puede indicar un efecto propio.
 
+## Mensajes rotativos
+La sección `messages` permite alternar anuncios de texto sin cambiar el diseño principal. La primera línea del diseño/perfil se conserva y el mensaje ocupa la segunda línea, manteniendo el formato clásico de dos líneas de la lista de servidores.
+- `messages.enabled` activa o desactiva los anuncios (activado por defecto).
+- `messages.interval-seconds` define cada cuántos segundos cambia el mensaje (45 por defecto; mínimo 5).
+- `messages.mode` acepta `sequential` o `random`; el modo aleatorio evita repetir el mensaje inmediatamente.
+- `messages.entries` contiene textos MiniMessage y admite marcadores dinámicos como `%online%`, `%max_players%`, `%event%` y `%countdown%`.
+Los mensajes rotativos funcionan independientemente de la rotación de diseños e iconos.
+
 ## Iconos
 Crea la carpeta `plugins/AETHERIUM-MOTD/icons/`, coloca allí varios iconos cuadrados PNG y activa `icons.enabled: true`. La selección rota según `icons.rotation-seconds`. El cliente de Minecraft decide cómo muestra el icono en su lista de servidores.
 
