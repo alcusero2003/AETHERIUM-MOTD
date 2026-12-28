@@ -87,7 +87,7 @@ public final class MotdCommand implements CommandExecutor, TabCompleter {
                 manager.getComponents().forEach(sender::sendMessage);
             }
             case "info" -> {
-                sender.sendMessage(Component.text("AETHERIUM-MOTD 0.7.0", NamedTextColor.GOLD));
+                sender.sendMessage(Component.text("AETHERIUM-MOTD 0.7.1", NamedTextColor.GOLD));
                 sender.sendMessage(Component.text("Perfil: " + manager.getActiveProfile(), NamedTextColor.GRAY));
                 sender.sendMessage(Component.text("Estado: " + (manager.isEnabled() ? "activado" : "desactivado"),
                         manager.isEnabled() ? NamedTextColor.GREEN : NamedTextColor.RED));
