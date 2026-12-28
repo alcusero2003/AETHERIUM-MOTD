@@ -1,6 +1,6 @@
 # AETHERIUM-MOTD 0.5.0
 
-Plugin independiente para Paper 1.21.4 y Java 21.
+Plugin independiente para Paper 26.4.1 y Java 25.
 
 ## Funciones
 - Editor en el juego para cambiar, agregar y eliminar líneas del MOTD.
@@ -55,14 +55,14 @@ Los números de línea comienzan en 1. Las plantillas globales se comparten entr
 Permiso de administración: `aetherium.motd.admin`. Los permisos `aetherium.motd.reload` y `aetherium.motd.preview` funcionan de forma independiente.
 
 ## Compilar
-Requiere JDK 21 y Gradle. Las pruebas unitarias se ejecutan con `gradle test`; la compilación completa usa:
+Requiere JDK 25 y Gradle. Las pruebas unitarias se ejecutan con `gradle test`; la compilación completa usa:
 ```bash
 gradle clean build
 ```
 El JAR se genera en `build/libs/AETHERIUM-MOTD-0.5.0.jar`.
 
 ## Instalar
-1. Copia el JAR en la carpeta `plugins` del servidor Paper 1.21.4.
+1. Copia el JAR en la carpeta `plugins` del servidor Paper 26.4.1.
 2. Inicia el servidor para generar `plugins/AETHERIUM-MOTD/config.yml`.
 3. Administra las líneas y plantillas con `/amotd` o edita la configuración.
 4. Usa `/amotd preview` para revisar el resultado.
