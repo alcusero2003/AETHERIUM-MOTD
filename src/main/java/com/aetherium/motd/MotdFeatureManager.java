@@ -31,6 +31,7 @@ public final class MotdFeatureManager {
     private final MotdManager legacyManager;
     private final MotdRuntimeStatus runtimeStatus = new MotdRuntimeStatus();
     private List<File> icons = List.of();
+    private long lastIconScanMillis;
     private int previousRandomIndex = -1;
     private long previousRandomBucket = Long.MIN_VALUE;
 
@@ -247,6 +248,7 @@ public final class MotdFeatureManager {
     }
 
     private void refreshIcons() {
+        lastIconScanMillis = System.currentTimeMillis();
         File folder = new File(plugin.getDataFolder(), "icons");
         if (!folder.exists() && !folder.mkdirs()) {
             plugin.getLogger().warning("No se pudo crear la carpeta icons.");
@@ -264,7 +266,7 @@ public final class MotdFeatureManager {
 
     private void applyIcon(ServerListPingEvent event) {
         if (!plugin.getConfig().getBoolean("icons.enabled", false)) return;
-        if (icons.isEmpty()) refreshIcons();
+        if (icons.isEmpty() || System.currentTimeMillis() - lastIconScanMillis >= 30_000L) refreshIcons();
         if (icons.isEmpty()) return;
         int interval = Math.max(5, plugin.getConfig().getInt("icons.rotation-seconds", 60));
         int index = (int) Math.floorMod(Instant.now().getEpochSecond() / interval, icons.size());
