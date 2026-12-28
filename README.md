@@ -67,3 +67,10 @@ El JAR se genera en `build/libs/AETHERIUM-MOTD-0.6.0.jar`.
 
 ## Compatibilidad
 Paper 1.21.4, Java 21. El modo de rotación y los iconos están desactivados por defecto para preservar el MOTD del perfil anterior. El plugin no fuerza animaciones en la lista de servidores ni elimina los límites de presentación del cliente Minecraft.
+
+
+## Integración 0.6.1
+
+- Conserva los perfiles, rotación, mantenimiento, eventos, estadísticas, backups y placeholders en vivo de 0.6.0.
+- Registra opcionalmente `aetherium:motd` en AETHERIUM-CORE mediante `AetheriumCoreLink`; si CORE no está disponible, MOTD continúa funcionando de forma independiente.
+- Los placeholders dinámicos se resuelven en cada ping de la lista de servidores; los marcadores desconocidos permanecen intactos.

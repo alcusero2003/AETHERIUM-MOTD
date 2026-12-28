@@ -1,5 +1,7 @@
 package com.aetherium.motd;
 
+import com.aetherium.integration.AetheriumCoreLink;
+
 import org.bukkit.command.PluginCommand;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -7,7 +9,7 @@ public final class AetheriumMotdPlugin extends JavaPlugin {
     private MotdManager motdManager;
     private MotdFeatureManager featureManager;
     private MotdAdminMenu adminMenu;
-    private AetheriumCoreRegistryLink coreLink;
+    private AetheriumCoreLink coreLink;
 
     @Override
     public void onEnable() {
@@ -37,7 +39,7 @@ public final class AetheriumMotdPlugin extends JavaPlugin {
         command.setTabCompleter(executor);
 
         // CORE is optional: register through its published ModuleRegistry when available.
-        coreLink = AetheriumCoreRegistryLink.connect(this);
+        coreLink = AetheriumCoreLink.connect(this, "aetherium:motd");
         getLogger().info("AETHERIUM-MOTD 0.6.0 habilitado. Perfil: " + motdManager.getActiveProfile());
     }
 
