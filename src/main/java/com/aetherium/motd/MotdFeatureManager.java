@@ -202,16 +202,35 @@ public final class MotdFeatureManager {
     private String countdown() {
         if (!plugin.getConfig().getBoolean("event.enabled", false)) return "";
         try {
-            Instant instant = OffsetDateTime.parse(plugin.getConfig().getString("event.starts-at", "")).toInstant();
-            long seconds = Duration.between(Instant.now(), instant).getSeconds();
-            if (seconds <= 0) return plugin.getConfig().getString("event.started-text", "¡El evento ya comenzó!");
-            long days = TimeUnit.SECONDS.toDays(seconds);
-            long hours = TimeUnit.SECONDS.toHours(seconds) % 24;
-            long minutes = TimeUnit.SECONDS.toMinutes(seconds) % 60;
-            return days + "d " + hours + "h " + minutes + "m";
-        } catch (DateTimeParseException exception) {
+            Instant now = Instant.now();
+            Instant start = OffsetDateTime.parse(plugin.getConfig().getString("event.starts-at", "")).toInstant();
+            Instant end;
+            String configuredEnd = plugin.getConfig().getString("event.ends-at", "");
+            if (configuredEnd == null || configuredEnd.isBlank()) {
+                long hours = Math.max(1L, plugin.getConfig().getLong("event.duration-hours", 6L));
+                end = start.plus(Duration.ofHours(hours));
+            } else {
+                end = OffsetDateTime.parse(configuredEnd).toInstant();
+            }
+
+            if (now.isBefore(start)) {
+                return "Comienza en " + formatCountdown(Duration.between(now, start).getSeconds());
+            }
+            if (now.isBefore(end)) {
+                return "En curso · termina en " + formatCountdown(Duration.between(now, end).getSeconds());
+            }
+            return "Evento finalizado";
+        } catch (DateTimeParseException | DateTimeException exception) {
             return "fecha-invalida";
         }
+    }
+
+    private String formatCountdown(long seconds) {
+        long remaining = Math.max(0L, seconds);
+        long days = TimeUnit.SECONDS.toDays(remaining);
+        long hours = TimeUnit.SECONDS.toHours(remaining) % 24;
+        long minutes = TimeUnit.SECONDS.toMinutes(remaining) % 60;
+        return days + "d " + hours + "h " + minutes + "m";
     }
 
     private String applyEffect(String line, String effect) {
