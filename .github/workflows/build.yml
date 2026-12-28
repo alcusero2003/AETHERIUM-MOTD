@@ -2,9 +2,9 @@ name: Build AETHERIUM-MOTD
 
 on:
   push:
-    branches: [main, "feature/**"]
+    branches: [main, "feature/**", "integration/**"]
   pull_request:
-    branches: [main, 'integration/**']
+    branches: [main, 'feature/**', 'integration/**']
   workflow_dispatch:
 
 permissions:
@@ -32,10 +32,10 @@ jobs:
           JAR="$(find build/libs -maxdepth 1 -name '*.jar' ! -name '*-sources.jar' | head -n 1)"
           test -n "$JAR"
           jar tf "$JAR" | grep -q '^plugin.yml$'
-          unzip -p "$JAR" plugin.yml | grep -q 'version: 0.6.0'
+          unzip -p "$JAR" plugin.yml | grep -q 'version: 0.6.1'
       - name: Upload plugin JAR
         uses: actions/upload-artifact@v4
         with:
-          name: AETHERIUM-MOTD-0.6.0
+          name: AETHERIUM-MOTD-0.6.1
           path: build/libs/*.jar
           if-no-files-found: error
