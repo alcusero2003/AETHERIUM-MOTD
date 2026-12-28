@@ -87,7 +87,7 @@ public final class MotdCommand implements CommandExecutor, TabCompleter {
                 manager.getComponents().forEach(sender::sendMessage);
             }
             case "info" -> {
-                sender.sendMessage(Component.text("AETHERIUM-MOTD 0.6.0", NamedTextColor.GOLD));
+                sender.sendMessage(Component.text("AETHERIUM-MOTD 0.7.0", NamedTextColor.GOLD));
                 sender.sendMessage(Component.text("Perfil: " + manager.getActiveProfile(), NamedTextColor.GRAY));
                 sender.sendMessage(Component.text("Estado: " + (manager.isEnabled() ? "activado" : "desactivado"),
                         manager.isEnabled() ? NamedTextColor.GREEN : NamedTextColor.RED));
@@ -336,7 +336,7 @@ public final class MotdCommand implements CommandExecutor, TabCompleter {
     }
 
     private void sendHelp(CommandSender sender) {
-        sender.sendMessage(Component.text("༺ AETHERIUM-MOTD 0.6.0 ༻", NamedTextColor.GOLD));
+        sender.sendMessage(Component.text("༺ AETHERIUM-MOTD 0.7.0 ༻", NamedTextColor.GOLD));
         for (String line : List.of(
                 "/amotd profiles · listar perfiles", "/amotd profile <nombre> · cambiar perfil",
                 "/amotd profile create|delete|export|import <nombre> · gestionar perfiles", "/amotd line set|add|remove · editar líneas",
