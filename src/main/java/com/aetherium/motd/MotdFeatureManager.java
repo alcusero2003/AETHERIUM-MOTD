@@ -52,9 +52,14 @@ public final class MotdFeatureManager {
         String effect = plugin.getConfig().getString("effects.mode", "none");
         if (!plugin.getConfig().getBoolean("rotation.enabled", false)) {
             applyIcon(event);
+            List<String> profileLines = withRotatingMessage(legacyManager.getLines());
             if (plugin.getConfig().getBoolean("effects.enabled", false)
                     && effect != null && !effect.equalsIgnoreCase("none")) {
-                event.motd(renderLines(legacyManager.getLines(), effect));
+                event.motd(renderLines(profileLines, effect));
+                return true;
+            }
+            if (plugin.getConfig().getBoolean("messages.enabled", false)) {
+                event.motd(renderLines(profileLines, "none"));
                 return true;
             }
             return false;
@@ -72,7 +77,7 @@ public final class MotdFeatureManager {
             return false;
         }
 
-        List<String> lines = design.getStringList("lines");
+        List<String> lines = withRotatingMessage(design.getStringList("lines"));
         String designEffect = design.getString("effect", effect);
         event.motd(renderLines(lines, designEffect));
         applyIcon(event);
@@ -137,6 +142,45 @@ public final class MotdFeatureManager {
         int index = (int) Math.floorMod(Instant.now().getEpochSecond() / interval, designs.size());
         return designs.get(index);
     }
+
+    /**
+     * Keeps the selected design/profile header and rotates only its second line.
+     * This preserves the classic two-line Minecraft server-list layout.
+     */
+    private List<String> withRotatingMessage(List<String> baseLines) {
+        if (!plugin.getConfig().getBoolean("messages.enabled", false)) return baseLines;
+        List<String> messages = plugin.getConfig().getStringList("messages.entries");
+        if (messages.isEmpty()) return baseLines;
+
+        int interval = Math.max(5, plugin.getConfig().getInt("messages.interval-seconds", 45));
+        long bucket = Instant.now().getEpochSecond() / interval;
+        int index;
+        String mode = plugin.getConfig().getString("messages.mode", "sequential");
+        if ("random".equalsIgnoreCase(mode) && messages.size() > 1) {
+            if (bucket != previousMessageBucket) {
+                int next;
+                do {
+                    next = java.util.concurrent.ThreadLocalRandom.current().nextInt(messages.size());
+                } while (next == previousMessageIndex);
+                previousMessageIndex = next;
+                previousMessageBucket = bucket;
+            }
+            index = previousMessageIndex < 0 ? 0 : previousMessageIndex;
+        } else {
+            index = (int) Math.floorMod(bucket, messages.size());
+        }
+
+        String message = messages.get(index);
+        List<String> result = new ArrayList<>(baseLines);
+        if (result.isEmpty()) result.add("");
+        if (result.size() == 1) result.add(message);
+        else result.set(1, message);
+        if (result.size() > 2) result = new ArrayList<>(result.subList(0, 2));
+        return List.copyOf(result);
+    }
+
+    private long previousMessageBucket = Long.MIN_VALUE;
+    private int previousMessageIndex = -1;
 
     private boolean eventIsActive() {
         try {
