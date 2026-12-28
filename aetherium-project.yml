@@ -2,9 +2,9 @@ schemaVersion: 1
 id: aetherium-motd
 name: AETHERIUM-MOTD
 type: paper-plugin
-version: 0.7.0
-minecraft: "1.21.4"
-java: ">=21"
+version: 0.7.1
+minecraft: "26.4.1"
+java: ">=25"
 platforms:
   - paper
 coreApi:
@@ -21,6 +21,7 @@ capabilities:
   - live-server-placeholders
   - rotating-motd-designs
   - rotating-server-icons
+  - rotating-text-messages
   - maintenance-status
   - event-countdown
   - server-statistics

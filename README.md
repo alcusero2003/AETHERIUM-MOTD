@@ -1,8 +1,8 @@
 # AETHERIUM-MOTD 0.6.0
 
-Plugin Paper 1.21.4 · Java 21. Mantiene el editor, perfiles, plantillas MiniMessage, alias Unicode y marcadores de 0.5.0, y agrega herramientas para administrar la presentación del servidor desde el juego.
+Plugin Paper 26.4.1 · Java 25. Mantiene el editor, perfiles, plantillas MiniMessage, alias Unicode y marcadores de 0.5.0, y agrega herramientas para administrar la presentación del servidor desde el juego.
 
-## Funciones 0.6.0
+## Funciones 0.7.1
 - Rotación secuencial o aleatoria sin repetición inmediata, configurable por intervalos; la selección aleatoria se mantiene por ventana para que no parpadee entre pings.\n- Programación por día y franja horaria, con zona horaria configurable y diseños especiales durante eventos.
 - Rotación de iconos desde `plugins/AETHERIUM-MOTD/icons/` (PNG 64x64 recomendado); la carpeta se vuelve a revisar cada 30 segundos para detectar altas o bajas sin reiniciar.
 - Efectos de color: celestial, demonic, astral, aurora e imperial.
@@ -67,11 +67,27 @@ Los backups automáticos pueden ejecutarse al iniciar y cada `backups.interval-h
 Las acciones administrativas ejecutadas mediante `/amotd` se registran en `plugins/AETHERIUM-MOTD/logs/admin.log`. Los perfiles importados se validan y se limitan a la carpeta `profiles-export`; no se permite cargar rutas externas.
 
 ## Compilar
-Requiere JDK 21 y Gradle:
+Requiere JDK 25 y Gradle:
 ```bash
 gradle clean test build
 ```
-El JAR se genera en `build/libs/AETHERIUM-MOTD-0.6.0.jar`.
+El JAR se genera en `build/libs/AETHERIUM-MOTD-0.7.1.jar`.
 
 ## Compatibilidad
-Paper 1.21.4, Java 21. El modo de rotación y los iconos están desactivados por defecto para preservar el MOTD del perfil anterior. El plugin no fuerza animaciones en la lista de servidores ni elimina los límites de presentación del cliente Minecraft.
+Paper 26.4.1, Java 25. El modo de rotación y los iconos están desactivados por defecto para preservar el MOTD del perfil anterior. El plugin no fuerza animaciones en la lista de servidores ni elimina los límites de presentación del cliente Minecraft.
+
+
+## Novedades 0.7.0 conservadas en 0.7.1
+
+- 12 anuncios en español con formato MiniMessage.
+- Rotación de mensajes cada 45 segundos por defecto.
+- Modos secuencial y aleatorio; el aleatorio evita repetir el mensaje inmediatamente.
+- La primera línea del perfil/diseño permanece intacta y el anuncio ocupa la segunda línea.
+- Los mensajes admiten placeholders dinámicos y funcionan independientemente de la rotación de diseños e iconos.
+
+## Integración opcional con AETHERIUM-CORE
+
+- Registra el módulo `aetherium:motd` mediante el `ModuleRegistry` publicado por CORE.
+- La integración usa reflexión para no introducir una dependencia obligatoria de CORE.
+- Si CORE no está instalado, deshabilitado o no publica la API esperada, el MOTD continúa funcionando de forma autónoma.
+- Al deshabilitar el plugin, se desregistra el módulo cuando la conexión se estableció correctamente.
