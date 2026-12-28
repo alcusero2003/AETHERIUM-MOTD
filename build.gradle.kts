@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "com.aetherium"
-version = "0.5.0"
+version = "0.6.0"
 
 repositories {
     mavenCentral()
@@ -35,7 +35,10 @@ tasks.processResources {
     }
 }
 
-
 tasks.test {
     useJUnitPlatform()
+}
+
+tasks.jar {
+    archiveBaseName.set("AETHERIUM-MOTD")
 }
