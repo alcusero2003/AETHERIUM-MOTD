@@ -41,6 +41,26 @@ rotation:
   designs: [celestial, abismal, astral]
   schedule: [] # Ejemplo: {days: "all", start: "08:00", end: "18:00", design: "celestial"}
 
+# Mensajes de texto rotativos: conservan la primera línea del diseño/perfil y
+# reemplazan la segunda. Así se respeta el límite visual clásico de dos líneas.
+messages:
+  enabled: true
+  interval-seconds: 45
+  mode: sequential # sequential o random (sin repetir inmediatamente)
+  entries:
+    - "<gradient:#B987D0:#F3D45F>Explora mazmorras, descubre secretos y forja tu propia leyenda.</gradient>"
+    - "<gradient:#E8C76F:#FFF1B5>Tu aventura comienza hoy. ¿Qué historia escribirás?</gradient>"
+    - "<gradient:#8BD5FF:#D9B8FF>Conoce nuevos aliados y forma parte de la comunidad AETHERIUM.</gradient>"
+    - "<gradient:#FFB86B:#FFE7A8>Derrota criaturas, consigue tesoros y supera tus límites.</gradient>"
+    - "<gradient:#B987D0:#8BD5FF>Los mundos de AETHERIUM esconden secretos esperando ser descubiertos.</gradient>"
+    - "<gradient:#F3D45F:#B987D0>Sube de rango, demuestra tu poder y deja tu marca.</gradient>"
+    - "<gradient:#8BD5FF:#B7F7D8>Explora nuevos territorios y encuentra tu próximo desafío.</gradient>"
+    - "<gradient:#FF8C9A:#F3D45F>Participa en eventos y consigue recompensas especiales.</gradient>"
+    - "<gradient:#D8C2FF:#FFFFFF>Tu clan puede convertirse en una leyenda. ¡Reúne a tus compañeros!</gradient>"
+    - "<gradient:#F3D45F:#FF9B5E>Comercia, mejora tu equipo y prepara tu próxima expedición.</gradient>"
+    - "<gradient:#9FE7D2:#B987D0>Las divinidades observan. Tu destino todavía está en tus manos.</gradient>"
+    - "<gradient:#B987D0:#F3D45F>¡Gracias por ser parte de AETHERIUM! Cada jugador escribe su historia.</gradient>"
+
 designs:
   celestial:
     effect: celestial
